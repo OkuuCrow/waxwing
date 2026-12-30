@@ -1,0 +1,40 @@
+# Made by Waxwing from your wallpaper.
+"ui.background" = { bg = "ground" }
+"ui.text" = "ink"
+"ui.text.focus" = "tip"
+"ui.linenr" = "ink_soft"
+"ui.linenr.selected" = "tip"
+"ui.cursor" = { fg = "on_tip", bg = "tip" }
+"ui.cursor.match" = { bg = "line" }
+"ui.selection" = { bg = "line" }
+"ui.statusline" = { fg = "ink", bg = "raised" }
+"ui.statusline.inactive" = { fg = "ink_soft", bg = "raised" }
+"ui.popup" = { fg = "ink", bg = "raised" }
+"ui.menu" = { fg = "ink", bg = "raised" }
+"ui.menu.selected" = { fg = "on_tip", bg = "tip" }
+"ui.window" = "line"
+"ui.help" = { fg = "ink", bg = "raised" }
+"comment" = { fg = "ink_soft", modifiers = ["italic"] }
+"string" = "{{t2}}"
+"constant" = "{{t3}}"
+"function" = "{{t4}}"
+"keyword" = "tip"
+"type" = "{{t6}}"
+"special" = "{{t5}}"
+"variable" = "ink"
+"error" = "{{hot}}"
+"warning" = "{{warn}}"
+"info" = "{{t4}}"
+"hint" = "ink_soft"
+"diff.plus" = "{{good}}"
+"diff.minus" = "{{hot}}"
+"diff.delta" = "{{warn}}"
+
+[palette]
+ground = "{{ground}}"
+raised = "{{raised}}"
+line = "{{line}}"
+ink = "{{ink}}"
+ink_soft = "{{ink_soft}}"
+tip = "{{tip}}"
+on_tip = "{{on_tip}}"

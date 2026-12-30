@@ -1,0 +1,16 @@
+[workspace]
+resolver = "2"
+members = ["crates/waxwingd", "crates/waxwing-cli", "crates/waxwing-proto"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+rust-version = "1.82"
+
+[workspace.dependencies]
+serde_json = "1"
+
+[profile.release]
+lto = "thin"
+strip = true

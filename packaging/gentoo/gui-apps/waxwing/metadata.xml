@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>OkuuCrow@users.noreply.github.com</email>
+		<name>Jacob Holby</name>
+	</maintainer>
+	<use>
+		<flag name="brightness">Screen brightness keys and slider</flag>
+		<flag name="calendar-feeds">Show online calendars</flag>
+		<flag name="night-light">Warmer screen colours at night</flag>
+		<flag name="portals">Screen sharing and file pickers in apps</flag>
+		<flag name="wallpapers">Install the photos that come with Waxwing</flag>
+	</use>
+	<upstream>
+		<remote-id type="github">OkuuCrow/waxwing</remote-id>
+	</upstream>
+</pkgmetadata>

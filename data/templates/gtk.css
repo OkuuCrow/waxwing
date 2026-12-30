@@ -1,0 +1,36 @@
+/* Made by Waxwing from your wallpaper. */
+@define-color window_bg_color {{ground}};
+@define-color window_fg_color {{ink}};
+@define-color view_bg_color {{ground}};
+@define-color view_fg_color {{ink}};
+@define-color headerbar_bg_color {{raised}};
+@define-color headerbar_fg_color {{ink}};
+@define-color headerbar_backdrop_color {{ground}};
+@define-color sidebar_bg_color {{raised}};
+@define-color sidebar_fg_color {{ink}};
+@define-color sidebar_backdrop_color {{ground}};
+@define-color secondary_sidebar_bg_color {{raised}};
+@define-color secondary_sidebar_fg_color {{ink}};
+@define-color card_bg_color {{raised}};
+@define-color card_fg_color {{ink}};
+@define-color dialog_bg_color {{raised}};
+@define-color dialog_fg_color {{ink}};
+@define-color popover_bg_color {{raised}};
+@define-color popover_fg_color {{ink}};
+@define-color accent_color {{tip}};
+@define-color accent_bg_color {{tip}};
+@define-color accent_fg_color {{on_tip}};
+@define-color destructive_bg_color {{hot}};
+@define-color destructive_fg_color {{ground}};
+@define-color success_color {{good}};
+@define-color warning_color {{warn}};
+@define-color error_color {{hot}};
+
+/* Older GTK 3 themes use these names. */
+@define-color theme_bg_color {{ground}};
+@define-color theme_fg_color {{ink}};
+@define-color theme_base_color {{ground}};
+@define-color theme_text_color {{ink}};
+@define-color theme_selected_bg_color {{tip}};
+@define-color theme_selected_fg_color {{on_tip}};
+@define-color borders {{line}};

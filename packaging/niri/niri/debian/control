@@ -1,0 +1,45 @@
+Source: niri
+Section: x11
+Priority: optional
+Maintainer: Jacob Holby <OkuuCrow@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13),
+               cargo (>= 1.88),
+               clang,
+               libdbus-1-dev,
+               libdisplay-info-dev,
+               libegl-dev,
+               libgbm-dev,
+               libinput-dev,
+               libpango1.0-dev,
+               libpipewire-0.3-dev,
+               libseat-dev,
+               libsystemd-dev,
+               libudev-dev,
+               libwayland-dev,
+               libxkbcommon-dev,
+               pkgconf,
+               rustc (>= 1.88)
+Standards-Version: 4.7.2
+Homepage: https://github.com/niri-wm/niri
+Rules-Requires-Root: no
+
+Package: niri
+Architecture: any
+# niri opens libwayland-server and EGL while running, so the build can't see
+# that it needs them.
+Depends: ${misc:Depends},
+         ${shlibs:Depends},
+         dbus-user-session | dbus-x11,
+         libegl1,
+         libgl1-mesa-dri,
+         libwayland-server0
+Recommends: gnome-keyring,
+            xdg-desktop-portal-gnome,
+            xdg-desktop-portal-gtk,
+            xwayland-satellite (>= 0.7)
+Suggests: alacritty, fuzzel, swaylock, waybar
+Description: scrollable-tiling Wayland compositor
+ Windows are placed in columns on a strip that goes on to the right.
+ Opening a new window never resizes the ones you already have.
+ .
+ This package was made for the Waxwing desktop, but works on its own.

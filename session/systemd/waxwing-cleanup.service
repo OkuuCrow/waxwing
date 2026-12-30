@@ -1,0 +1,12 @@
+# waxwing-session removes these variables when you log out. If it was killed
+# and couldn't, this does it instead when the session ends.
+[Unit]
+Description=Forget the Waxwing session variables at logout
+PartOf=graphical-session.target
+After=graphical-session.target
+ConditionEnvironment=WAXWING_SESSION=1
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStop=systemctl --user unset-environment NIRI_CONFIG WAXWING_SESSION

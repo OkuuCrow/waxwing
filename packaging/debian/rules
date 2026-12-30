@@ -1,0 +1,47 @@
+#!/usr/bin/make -f
+# The Makefile does the real work. This only tells it where things go.
+
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+export CARGO_HOME = $(CURDIR)/debian/cargo
+export CARGO_TARGET_DIR = $(CURDIR)/target
+
+%:
+	dh $@
+
+# With a vendor folder we can build without internet.
+override_dh_auto_configure:
+	mkdir -p $(CARGO_HOME)
+	if [ -d vendor ]; then \
+		printf '[source.crates-io]\nreplace-with = "vendored-sources"\n\n[source.vendored-sources]\ndirectory = "%s"\n' \
+			"$(CURDIR)/vendor" > $(CARGO_HOME)/config.toml; \
+	fi
+
+override_dh_auto_build:
+	$(MAKE) build
+
+override_dh_auto_install:
+	$(MAKE) install DESTDIR=$(CURDIR)/debian/tmp PREFIX=/usr PAM=debian \
+		ZSHDIR=/usr/share/zsh/vendor-completions
+
+override_dh_auto_test:
+ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
+	cargo test --release --locked
+endif
+
+# The [Install] part of waxwing.target turns everything on. The two services
+# are started by the target, so they don't need to be turned on themselves.
+override_dh_installsystemduser:
+	dh_installsystemduser -pwaxwing waxwing.target
+	dh_installsystemduser -pwaxwing --no-enable waxwingd.service waxwing-shell.service
+
+# Files that nothing installed are probably a mistake.
+override_dh_missing:
+	dh_missing --fail-missing
+
+override_dh_auto_clean:
+	rm -rf target debian/cargo
+
+# dh_clean deletes every *.orig file, but cargo checks that the ones in
+# vendor/ are still there.
+override_dh_clean:
+	dh_clean --exclude=vendor

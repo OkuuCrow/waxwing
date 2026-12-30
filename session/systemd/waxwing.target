@@ -1,0 +1,11 @@
+[Unit]
+Description=Waxwing desktop
+Documentation=file:///usr/share/doc/waxwing/install.md
+PartOf=graphical-session.target
+After=graphical-session.target
+Wants=waxwing-cleanup.service waxwingd.service waxwing-shell.service
+# Only in a Waxwing session. In GNOME, KDE or plain niri this does nothing.
+ConditionEnvironment=WAXWING_SESSION=1
+
+[Install]
+WantedBy=graphical-session.target

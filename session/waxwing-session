@@ -1,0 +1,82 @@
+#!/bin/sh
+# Starts the Waxwing desktop. The login screen runs this.
+#
+# It points niri at Waxwing's own config, starts niri, and cleans up after.
+# Your normal niri config in ~/.config/niri is never read or changed.
+
+say() {
+    echo "waxwing-session: $*" >&2
+}
+
+# Start again inside your login shell, so things you set in ~/.profile count.
+# niri-session does this too. We do it first because XDG_CONFIG_HOME might be
+# set in there, and we need it below.
+if [ "${1:-}" = "-l" ]; then
+    shift
+elif [ -n "${SHELL:-}" ] && grep -qxF "$SHELL" /etc/shells 2>/dev/null; then
+    case "$SHELL" in
+        *false | *nologin) ;;
+        *) exec "$SHELL" -l -c "exec '$0' -l" ;;
+    esac
+fi
+
+if [ -z "${XDG_RUNTIME_DIR:-}" ]; then
+    say "XDG_RUNTIME_DIR isn't set. You need systemd-logind, elogind or something like it."
+    exit 1
+fi
+
+# Which service manager is really running? Having the command isn't enough.
+manager=none
+if [ -d /run/systemd/system ] && command -v systemctl >/dev/null; then
+    manager=systemd
+elif command -v dinitctl >/dev/null && dinitctl --user list >/dev/null 2>&1; then
+    manager=dinit
+fi
+
+# Stop here if niri is already running. This has to be before the trap,
+# or we'd remove the variables that the running session needs.
+if [ "$manager" = systemd ] && systemctl --user -q is-active niri.service; then
+    say "niri is already running. Log out of it first."
+    exit 1
+elif [ "$manager" = dinit ] && dinitctl --quiet --user is-started niri 2>/dev/null; then
+    say "niri is already running. Log out of it first."
+    exit 1
+fi
+
+export NIRI_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/waxwing/niri/config.kdl"
+export WAXWING_SESSION=1
+
+# niri-session copies our variables into systemd or dinit. If they stayed
+# there, the next plain niri login would load Waxwing's config by mistake.
+clean_up() {
+    # D-Bus can't forget a variable, so make them empty there. This goes first
+    # because D-Bus passes the empty ones on to systemd.
+    if [ "$manager" != none ] && command -v dbus-update-activation-environment >/dev/null; then
+        dbus-update-activation-environment NIRI_CONFIG= WAXWING_SESSION= 2>/dev/null
+    fi
+    case "$manager" in
+        systemd) systemctl --user unset-environment NIRI_CONFIG WAXWING_SESSION ;;
+        dinit) dinitctl --quiet --user unsetenv NIRI_CONFIG WAXWING_SESSION ;;
+    esac
+}
+# EXIT also runs after a crash. The other line turns signals into a normal exit.
+trap clean_up EXIT
+trap 'exit 1' HUP INT TERM
+
+# Make sure the config is there before niri looks for it.
+if ! waxwingd --write-config; then
+    if [ -f "$NIRI_CONFIG" ]; then
+        say "couldn't update the config, so using the old one."
+    else
+        say "couldn't write a config, so niri will use its own defaults."
+    fi
+fi
+
+if [ "$manager" != none ]; then
+    # -l means we already did the login shell part.
+    niri-session -l
+elif [ -n "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
+    niri --session
+else
+    dbus-run-session -- niri --session
+fi

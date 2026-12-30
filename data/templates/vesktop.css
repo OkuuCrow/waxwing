@@ -1,0 +1,18 @@
+/**
+ * @name Waxwing
+ * @description Colours from your wallpaper
+ */
+:root, .theme-dark, .theme-light {
+  --background-primary: {{ground}};
+  --background-secondary: {{raised}};
+  --background-secondary-alt: {{raised}};
+  --background-tertiary: {{ground}};
+  --channeltextarea-background: {{raised}};
+  --text-normal: {{ink}};
+  --text-muted: {{ink_soft}};
+  --header-primary: {{ink}};
+  --interactive-normal: {{ink_soft}};
+  --interactive-active: {{ink}};
+  --brand-experiment: {{tip}};
+  --brand-500: {{tip}};
+}

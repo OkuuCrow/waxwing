@@ -1,0 +1,25 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: niri
+Source: https://github.com/niri-wm/niri
+
+Files: *
+Copyright: Ivan Molodetskikh and the niri contributors
+License: GPL-3+
+
+Files: resources/niri.svg resources/niri.png
+Copyright: The niri artwork authors
+License: CC-BY-SA-4.0
+
+Files: vendor/*
+Copyright: The authors named in each folder's Cargo.toml
+License: various
+Comment: Each folder in vendor/ has its own licence file.
+
+License: GPL-3+
+ On Debian systems the full text is in /usr/share/common-licenses/GPL-3.
+
+License: CC-BY-SA-4.0
+ The full text is at https://creativecommons.org/licenses/by-sa/4.0/legalcode
+
+License: various
+ See the licence file in each folder of vendor/.

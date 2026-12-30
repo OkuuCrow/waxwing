@@ -1,0 +1,266 @@
+[
+ {
+  "id": "gtk",
+  "name": "GTK apps",
+  "files": [
+   [
+    "gtk.css",
+    "~/.config/gtk-4.0/waxwing.css"
+   ],
+   [
+    "gtk.css",
+    "~/.config/gtk-3.0/waxwing.css"
+   ]
+  ],
+  "connect": [
+   {
+    "file": "~/.config/gtk-4.0/gtk.css",
+    "line": "@import url(\"waxwing.css\");"
+   },
+   {
+    "file": "~/.config/gtk-3.0/gtk.css",
+    "line": "@import url(\"waxwing.css\");"
+   }
+  ],
+  "note": "Apps pick this up the next time they start. GTK 3 apps look best with the adw-gtk3 theme."
+ },
+ {
+  "id": "qt",
+  "name": "Qt apps",
+  "files": [
+   [
+    "qt.conf",
+    "~/.config/qt6ct/colors/waxwing.conf"
+   ],
+   [
+    "qt.conf",
+    "~/.config/qt5ct/colors/waxwing.conf"
+   ]
+  ],
+  "connect": [
+   {
+    "file": "~/.config/qt6ct/qt6ct.conf",
+    "section": "[Appearance]",
+    "set": "custom_palette=",
+    "line": "custom_palette=true"
+   },
+   {
+    "file": "~/.config/qt6ct/qt6ct.conf",
+    "section": "[Appearance]",
+    "set": "color_scheme_path=",
+    "line": "color_scheme_path=$HOME/.config/qt6ct/colors/waxwing.conf"
+   }
+  ],
+  "note": "Needs qt6ct installed."
+ },
+ {
+  "id": "foot",
+  "name": "foot",
+  "files": [
+   [
+    "foot.ini",
+    "~/.config/foot/waxwing.ini"
+   ]
+  ],
+  "connect": [
+   {
+    "file": "~/.config/foot/foot.ini",
+    "line": "include=~/.config/foot/waxwing.ini"
+   }
+  ],
+  "note": "New windows use the new colours."
+ },
+ {
+  "id": "kitty",
+  "name": "kitty",
+  "files": [
+   [
+    "kitty.conf",
+    "~/.config/kitty/waxwing.conf"
+   ]
+  ],
+  "connect": [
+   {
+    "file": "~/.config/kitty/kitty.conf",
+    "line": "include waxwing.conf",
+    "end": true
+   }
+  ],
+  "after": [
+   "pkill",
+   "-USR1",
+   "-x",
+   "kitty"
+  ]
+ },
+ {
+  "id": "alacritty",
+  "name": "Alacritty",
+  "files": [
+   [
+    "alacritty.toml",
+    "~/.config/alacritty/waxwing.toml"
+   ]
+  ],
+  "connect": [
+   {
+    "file": "~/.config/alacritty/alacritty.toml",
+    "line": "general.import = [\"~/.config/alacritty/waxwing.toml\"]",
+    "unless": [
+     "[general]",
+     "import"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ghostty",
+  "name": "Ghostty",
+  "files": [
+   [
+    "ghostty.conf",
+    "~/.config/ghostty/waxwing.conf"
+   ]
+  ],
+  "connect": [
+   {
+    "file": "~/.config/ghostty/config",
+    "line": "config-file = ?waxwing.conf"
+   }
+  ],
+  "after": [
+   "pkill",
+   "-USR2",
+   "-x",
+   "ghostty"
+  ]
+ },
+ {
+  "id": "wezterm",
+  "name": "WezTerm",
+  "files": [
+   [
+    "wezterm.toml",
+    "~/.config/wezterm/colors/Waxwing.toml"
+   ]
+  ],
+  "note": "Add this to wezterm.lua: config.color_scheme = \"Waxwing\""
+ },
+ {
+  "id": "btop",
+  "name": "btop",
+  "files": [
+   [
+    "btop.theme",
+    "~/.config/btop/themes/waxwing.theme"
+   ]
+  ],
+  "connect": [
+   {
+    "file": "~/.config/btop/btop.conf",
+    "set": "color_theme",
+    "line": "color_theme = \"waxwing\""
+   }
+  ],
+  "after": [
+   "pkill",
+   "-USR2",
+   "-x",
+   "btop"
+  ]
+ },
+ {
+  "id": "fzf",
+  "name": "fzf",
+  "files": [
+   [
+    "fzf.sh",
+    "~/.config/fzf/waxwing.sh"
+   ]
+  ],
+  "note": "Add this to your shell file: . ~/.config/fzf/waxwing.sh"
+ },
+ {
+  "id": "nvim",
+  "name": "Neovim",
+  "files": [
+   [
+    "nvim.lua",
+    "~/.config/nvim/colors/waxwing.lua"
+   ]
+  ],
+  "note": "Turn it on with :colorscheme waxwing"
+ },
+ {
+  "id": "helix",
+  "name": "Helix",
+  "files": [
+   [
+    "helix.toml",
+    "~/.config/helix/themes/waxwing.toml"
+   ]
+  ],
+  "connect": [
+   {
+    "file": "~/.config/helix/config.toml",
+    "set": "theme",
+    "line": "theme = \"waxwing\"",
+    "top": true
+   }
+  ],
+  "after": [
+   "pkill",
+   "-USR1",
+   "-x",
+   "hx"
+  ]
+ },
+ {
+  "id": "zed",
+  "name": "Zed",
+  "files": [
+   [
+    "zed.json",
+    "~/.config/zed/themes/waxwing.json"
+   ]
+  ],
+  "note": "Choose Waxwing in Zed's theme picker."
+ },
+ {
+  "id": "vesktop",
+  "name": "Vesktop (Discord)",
+  "files": [
+   [
+    "vesktop.css",
+    "~/.config/vesktop/themes/waxwing.css"
+   ]
+  ],
+  "note": "Turn on Waxwing in Vencord's Themes page."
+ },
+ {
+  "id": "firefox",
+  "name": "Firefox",
+  "files": [
+   [
+    "pywal.json",
+    "~/.cache/wal/colors.json"
+   ]
+  ],
+  "after": [
+   "pywalfox",
+   "update"
+  ],
+  "note": "Needs pywalfox and its browser add-on."
+ },
+ {
+  "id": "spotify",
+  "name": "Spotify",
+  "files": [
+   [
+    "spicetify.ini",
+    "~/.config/spicetify/Themes/waxwing/color.ini"
+   ]
+  ],
+  "note": "Needs spicetify. Then run: spicetify config current_theme waxwing color_scheme waxwing && spicetify apply"
+ }
+]

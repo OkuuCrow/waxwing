@@ -1,0 +1,22 @@
+[Unit]
+Description=Waxwing background service
+PartOf=graphical-session.target
+After=graphical-session.target
+# Every unit needs this line, because a target starts what it wants
+# even when the target's own condition says no.
+ConditionEnvironment=WAXWING_SESSION=1
+# Give up after 5 crashes in a minute.
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Slice=session.slice
+ExecStart=/usr/bin/waxwingd
+Restart=on-failure
+RestartSec=1
+# Apps opened by Waxwing live in the same group as this service.
+# Only stop the service itself, so a crash doesn't close your windows.
+KillMode=process
+
+[Install]
+WantedBy=graphical-session.target

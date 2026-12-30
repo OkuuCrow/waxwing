@@ -1,0 +1,13 @@
+[metadata]
+name = "Waxwing"
+
+[colors]
+background = "{{ground}}"
+foreground = "{{ink}}"
+cursor_bg = "{{tip}}"
+cursor_fg = "{{on_tip}}"
+cursor_border = "{{tip}}"
+selection_bg = "{{tip}}"
+selection_fg = "{{on_tip}}"
+ansi = ["{{t0}}", "{{t1}}", "{{t2}}", "{{t3}}", "{{t4}}", "{{t5}}", "{{t6}}", "{{t7}}"]
+brights = ["{{t8}}", "{{t9}}", "{{t10}}", "{{t11}}", "{{t12}}", "{{t13}}", "{{t14}}", "{{t15}}"]

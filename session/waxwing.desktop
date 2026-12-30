@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Waxwing
+Comment=A desktop built on the niri window manager
+Exec=/usr/bin/waxwing-session
+TryExec=/usr/bin/waxwing-session
+Type=Application
+DesktopNames=niri

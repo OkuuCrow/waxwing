@@ -1,0 +1,10 @@
+# Waxwing background service, for dinit.
+# In a plain niri session it stops right away without an error.
+type = process
+# $$ becomes a plain $ for the shell, which then reads the variable.
+command = /bin/sh -c "[ \"$$WAXWING_SESSION\" = 1 ] || exit 0; exec /usr/bin/waxwingd"
+restart = on-failure
+restart-delay = 1
+restart-limit-interval = 60
+restart-limit-count = 5
+depends-on: niri

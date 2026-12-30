@@ -1,0 +1,23 @@
+Source: xwayland-satellite
+Section: x11
+Priority: optional
+Maintainer: Jacob Holby <OkuuCrow@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13),
+               cargo (>= 1.85),
+               clang,
+               libxcb1-dev,
+               libxcb-cursor-dev,
+               pkgconf,
+               rustc (>= 1.85)
+Standards-Version: 4.7.2
+Homepage: https://github.com/Supreeeme/xwayland-satellite
+Rules-Requires-Root: no
+
+Package: xwayland-satellite
+Architecture: any
+Depends: ${misc:Depends},
+         ${shlibs:Depends},
+         xwayland (>= 2:23.1)
+Description: runs X11 apps in Wayland desktops that have no X11 support
+ niri starts this by itself when an X11 app opens. Without it, apps like
+ Steam and Discord don't work in niri.

@@ -1,0 +1,105 @@
+# Maintainer: Jacob Holby <OkuuCrow@users.noreply.github.com>
+
+pkgbase=waxwing
+pkgname=(waxwing waxwing-wallpapers waxwing-doc)
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Desktop environment built on the niri window manager"
+arch=(x86_64 aarch64)
+url="https://github.com/OkuuCrow/waxwing"
+license=(GPL-3.0-or-later)
+makedepends=(cargo)
+# The Makefile already strips the programs.
+options=(!debug !strip)
+source=("$pkgbase-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+# Run updpkgsums after the first release is tagged, before uploading this.
+sha256sums=(SKIP)
+
+prepare() {
+    cd "$pkgbase-$pkgver"
+    cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+    cd "$pkgbase-$pkgver"
+    export CARGO_TARGET_DIR=target
+    make build CARGOFLAGS="--locked --offline"
+}
+
+check() {
+    cd "$pkgbase-$pkgver"
+    export CARGO_TARGET_DIR=target
+    cargo test --release --locked --offline
+}
+
+# Installs everything, then the parts for the other packages are moved out.
+package_waxwing() {
+    depends=(
+        dbus
+        gcc-libs
+        glib2
+        glibc
+        hicolor-icon-theme
+        'niri>=26.04'
+        pam
+        qt6-declarative
+        qt6-svg
+        'quickshell>=0.3.0'
+        swaybg
+        wireplumber
+        wl-clipboard
+        xdg-utils
+    )
+    optdepends=(
+        'waxwing-wallpapers: the photos'
+        'waxwing-doc: documentation'
+        'xwayland-satellite: X11 apps like Steam and Discord'
+        'xdg-desktop-portal-gnome: screen sharing'
+        'xdg-desktop-portal-gtk: other portals'
+        'nautilus: file picker in apps'
+        'gnome-keyring: saved passwords'
+        'gnome-control-center: global shortcuts for apps'
+        'brightnessctl: screen brightness keys'
+        'ddcutil: brightness of external monitors'
+        'gammastep: warmer colours at night'
+        'curl: online calendars'
+        'networkmanager: Wi-Fi in quick settings'
+        'bluez: Bluetooth in quick settings'
+        'upower: battery'
+        'power-profiles-daemon: power profiles'
+        'pipewire-pulse: sound in most apps'
+        'qt6-imageformats: WebP wallpapers'
+        'foot: the default terminal'
+        'qt6ct: wallpaper colours in Qt apps'
+    )
+    backup=(etc/pam.d/waxwing)
+
+    cd "$pkgbase-$pkgver"
+    # Arch doesn't run systemctl enable for packages, so the link is included.
+    make install DESTDIR="$pkgdir" PREFIX=/usr PAM=arch ENABLE_UNITS=yes \
+        CARGO_TARGET_DIR=target
+
+    mkdir -p "$srcdir/split"
+    rm -rf "$srcdir/split/wallpapers" "$srcdir/split/doc"
+    mv "$pkgdir/usr/share/waxwing/data/wallpapers" "$srcdir/split/wallpapers"
+    mv "$pkgdir/usr/share/doc/waxwing" "$srcdir/split/doc"
+    rmdir "$pkgdir/usr/share/doc"
+
+    install -Dm644 assets/fonts/OFL.txt "$pkgdir/usr/share/licenses/waxwing/fonts-OFL.txt"
+    install -Dm644 assets/logo/README.md "$pkgdir/usr/share/licenses/waxwing/logo-CC-BY-SA-4.0.md"
+}
+
+package_waxwing-wallpapers() {
+    pkgdesc="Photos used as wallpapers by the Waxwing desktop"
+    arch=(any)
+    license=(CC-BY-SA-4.0)
+    mkdir -p "$pkgdir/usr/share/waxwing/data"
+    cp -r "$srcdir/split/wallpapers" "$pkgdir/usr/share/waxwing/data/wallpapers"
+}
+
+package_waxwing-doc() {
+    pkgdesc="Documentation for the Waxwing desktop"
+    arch=(any)
+    mkdir -p "$pkgdir/usr/share/doc"
+    cp -r "$srcdir/split/doc" "$pkgdir/usr/share/doc/waxwing"
+}

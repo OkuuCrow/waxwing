@@ -1,0 +1,53 @@
+# Template file for 'waxwing'
+# Copy this to srcpkgs/waxwing/template in a void-packages checkout.
+# Also needed there: ln -s waxwing srcpkgs/waxwing-wallpapers
+#                    ln -s waxwing srcpkgs/waxwing-doc
+pkgname=waxwing
+version=0.1.0
+revision=1
+hostmakedepends="cargo rust"
+depends="dbus elogind glib hicolor-icon-theme niri>=26.04 qt6-declarative
+ qt6-svg quickshell>=0.3.0 swaybg wireplumber wl-clipboard xdg-utils
+ waxwing-wallpapers>=${version}_${revision}"
+short_desc="Desktop environment built on the niri window manager"
+maintainer="Jacob Holby <OkuuCrow@users.noreply.github.com>"
+license="GPL-3.0-or-later, CC-BY-SA-4.0, OFL-1.1"
+homepage="https://github.com/OkuuCrow/waxwing"
+distfiles="https://github.com/OkuuCrow/waxwing/archive/refs/tags/v${version}.tar.gz"
+# Run "xgensum -i waxwing" once version 0.1.0 is tagged.
+checksum=0000000000000000000000000000000000000000000000000000000000000000
+conf_files="/etc/pam.d/waxwing"
+
+# The shell completions come from running the program we just built.
+nocross="the build runs its own program"
+
+do_build() {
+	CARGO_TARGET_DIR=target make build
+}
+
+do_check() {
+	CARGO_TARGET_DIR=target cargo test --release --locked
+}
+
+# Void has no systemd, so niri's config starts Waxwing there.
+do_install() {
+	make install DESTDIR="${DESTDIR}" PREFIX=/usr PAM=void SYSTEMD=no \
+		CARGO_TARGET_DIR=target
+	vlicense LICENSE
+	vlicense assets/fonts/OFL.txt
+}
+
+waxwing-wallpapers_package() {
+	short_desc="Photos used as wallpapers by the Waxwing desktop"
+	license="CC-BY-SA-4.0"
+	pkg_install() {
+		vmove usr/share/waxwing/data/wallpapers
+	}
+}
+
+waxwing-doc_package() {
+	short_desc+=" - documentation"
+	pkg_install() {
+		vmove usr/share/doc/waxwing
+	}
+}

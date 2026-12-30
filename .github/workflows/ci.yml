@@ -1,0 +1,147 @@
+# Runs on every push. Tests the code, then builds the package for each distro.
+# None of this starts a desktop, because GitHub's machines have no screen.
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  scripts:
+    name: Shell scripts and session files
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install the checkers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y shellcheck desktop-file-utils libxml2-utils dbus
+      - name: Check the scripts
+        run: |
+          shellcheck install.sh uninstall.sh session/waxwing-session session/*.sh \
+            packaging/*.sh packaging/niri/*.sh
+          bash -n packaging/arch/PKGBUILD
+          bash -n packaging/void/template
+          bash -n packaging/gentoo/gui-apps/waxwing/*.ebuild
+      - name: Test the session script
+        run: session/test-session.sh
+      - name: Check the systemd units
+        run: |
+          # The checker wants the programs to exist, so make empty ones.
+          for name in waxwingd waxwing niri; do sudo ln -s /bin/true /usr/bin/$name; done
+          XDG_RUNTIME_DIR=$(mktemp -d)
+          export XDG_RUNTIME_DIR
+          systemd-analyze --user verify session/systemd/*.service session/systemd/*.target
+      - name: Check the other files
+        run: |
+          desktop-file-validate session/waxwing-settings.desktop
+          xmllint --noout packaging/obs/_service
+      - name: The installer knows every distro
+        run: |
+          for image in 'ID=debian' 'ID=fedora' 'ID=opensuse-tumbleweed' 'ID=arch' 'ID=void' 'ID=alpine'; do
+            echo "$image" > /tmp/os-release
+            OS_RELEASE=/tmp/os-release ./install.sh --dry-run
+          done
+
+  test:
+    name: Tests and niri config
+    runs-on: ubuntu-latest
+    # Arch has niri in its repositories, so the tests can use the real one.
+    container: archlinux:latest
+    steps:
+      - name: Install Rust and niri
+        run: pacman -Syu --noconfirm rust niri make procps-ng dbus
+      - uses: actions/checkout@v6
+      - run: cargo test --locked
+      - name: niri accepts the config that Waxwing writes
+        run: |
+          cargo build --locked
+          HOME=$(mktemp -d)
+          XDG_RUNTIME_DIR=$(mktemp -d)
+          export HOME XDG_RUNTIME_DIR WAXWING_SHARE=$PWD
+          target/debug/waxwingd --write-config
+          niri validate -c "$HOME/.config/waxwing/niri/config.kdl"
+
+  deb:
+    name: Debian 13 package
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    steps:
+      - name: Install build tools
+        run: |
+          # Debian 13 has Rust 1.85, which is too old for us.
+          echo "deb http://deb.debian.org/debian trixie-backports main" \
+            > /etc/apt/sources.list.d/backports.list
+          apt-get update
+          apt-get install -y -t trixie-backports cargo rustc
+          apt-get install -y build-essential debhelper lintian xz-utils ca-certificates
+      - uses: actions/checkout@v6
+      - name: Build
+        run: |
+          packaging/make-source.sh --deb
+          cd dist
+          dpkg-source -x waxwing_*.dsc build
+          cd build
+          dpkg-buildpackage -b -us -uc
+      - name: Look for mistakes
+        run: |
+          lintian --fail-on error --suppress-tags bad-distribution-in-changes-file dist/*.changes
+          for file in dist/*.deb; do dpkg-deb -c "$file"; done
+      - uses: actions/upload-artifact@v6
+        with:
+          name: deb
+          path: dist/*.deb
+
+  rpm:
+    name: RPM on ${{ matrix.image }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ['fedora:latest', 'opensuse/tumbleweed']
+    container: ${{ matrix.image }}
+    steps:
+      - name: Install build tools
+        run: |
+          tools="cargo rust gcc make rpm-build systemd-rpm-macros desktop-file-utils tar gzip xz"
+          if command -v dnf; then
+            dnf install -y $tools
+          else
+            zypper --non-interactive install $tools
+          fi
+      - uses: actions/checkout@v6
+      - name: Build
+        run: |
+          packaging/make-source.sh
+          rpmbuild -bb --define "_sourcedir $PWD/dist" --define "_rpmdir $PWD/dist" \
+            packaging/rpm/waxwing.spec
+      - name: List the files
+        run: find dist -name '*.rpm' -exec rpm -qlp {} +
+
+  arch:
+    name: Arch package
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - name: Install build tools
+        run: pacman -Syu --noconfirm base-devel rust git
+      - uses: actions/checkout@v6
+      - name: Build
+        run: |
+          # makepkg refuses to run as root, so make a normal user for it.
+          useradd --create-home builder
+          echo 'builder ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/builder
+          packaging/make-source.sh
+          # With the file already there, makepkg doesn't download a release.
+          cp dist/waxwing-*[0-9].tar.gz packaging/arch/
+          chown -R builder packaging/arch
+          cd packaging/arch
+          sudo -u builder makepkg --syncdeps --noconfirm
+          sudo -u builder makepkg --printsrcinfo | diff -B .SRCINFO -

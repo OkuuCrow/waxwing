@@ -1,0 +1,3 @@
+# Turns Waxwing on for every user. It only runs in a Waxwing session.
+# The target starts the other units, so they don't need lines here.
+enable waxwing.target

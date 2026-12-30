@@ -1,0 +1,25 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: xwayland-satellite
+Source: https://github.com/Supreeeme/xwayland-satellite
+
+Files: *
+Copyright: Shawn Wallace and contributors
+License: MPL-2.0
+
+Files: OpenSans-Regular.ttf
+Copyright: The Open Sans project authors
+License: OFL-1.1
+
+Files: vendor/*
+Copyright: The authors named in each folder's Cargo.toml
+License: various
+Comment: Each folder in vendor/ has its own licence file.
+
+License: MPL-2.0
+ On Debian systems the full text is in /usr/share/common-licenses/MPL-2.0.
+
+License: OFL-1.1
+ The full text is at https://openfontlicense.org
+
+License: various
+ See the licence file in each folder of vendor/.

@@ -1,0 +1,59 @@
+pkgbase = waxwing
+	pkgdesc = Desktop environment built on the niri window manager
+	pkgver = 0.1.0
+	pkgrel = 1
+	url = https://github.com/OkuuCrow/waxwing
+	arch = x86_64
+	arch = aarch64
+	license = GPL-3.0-or-later
+	makedepends = cargo
+	options = !debug
+	options = !strip
+	source = waxwing-0.1.0.tar.gz::https://github.com/OkuuCrow/waxwing/archive/refs/tags/v0.1.0.tar.gz
+	sha256sums = SKIP
+
+pkgname = waxwing
+	depends = dbus
+	depends = gcc-libs
+	depends = glib2
+	depends = glibc
+	depends = hicolor-icon-theme
+	depends = niri>=26.04
+	depends = pam
+	depends = qt6-declarative
+	depends = qt6-svg
+	depends = quickshell>=0.3.0
+	depends = swaybg
+	depends = wireplumber
+	depends = wl-clipboard
+	depends = xdg-utils
+	optdepends = waxwing-wallpapers: the photos
+	optdepends = waxwing-doc: documentation
+	optdepends = xwayland-satellite: X11 apps like Steam and Discord
+	optdepends = xdg-desktop-portal-gnome: screen sharing
+	optdepends = xdg-desktop-portal-gtk: other portals
+	optdepends = nautilus: file picker in apps
+	optdepends = gnome-keyring: saved passwords
+	optdepends = gnome-control-center: global shortcuts for apps
+	optdepends = brightnessctl: screen brightness keys
+	optdepends = ddcutil: brightness of external monitors
+	optdepends = gammastep: warmer colours at night
+	optdepends = curl: online calendars
+	optdepends = networkmanager: Wi-Fi in quick settings
+	optdepends = bluez: Bluetooth in quick settings
+	optdepends = upower: battery
+	optdepends = power-profiles-daemon: power profiles
+	optdepends = pipewire-pulse: sound in most apps
+	optdepends = qt6-imageformats: WebP wallpapers
+	optdepends = foot: the default terminal
+	optdepends = qt6ct: wallpaper colours in Qt apps
+	backup = etc/pam.d/waxwing
+
+pkgname = waxwing-wallpapers
+	pkgdesc = Photos used as wallpapers by the Waxwing desktop
+	arch = any
+	license = CC-BY-SA-4.0
+
+pkgname = waxwing-doc
+	pkgdesc = Documentation for the Waxwing desktop
+	arch = any

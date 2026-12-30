@@ -1,0 +1,32 @@
+# Made by Waxwing from your wallpaper.
+[colors.primary]
+background = "{{ground}}"
+foreground = "{{ink}}"
+
+[colors.cursor]
+text = "{{on_tip}}"
+cursor = "{{tip}}"
+
+[colors.selection]
+text = "{{on_tip}}"
+background = "{{tip}}"
+
+[colors.normal]
+black = "{{t0}}"
+red = "{{t1}}"
+green = "{{t2}}"
+yellow = "{{t3}}"
+blue = "{{t4}}"
+magenta = "{{t5}}"
+cyan = "{{t6}}"
+white = "{{t7}}"
+
+[colors.bright]
+black = "{{t8}}"
+red = "{{t9}}"
+green = "{{t10}}"
+yellow = "{{t11}}"
+blue = "{{t12}}"
+magenta = "{{t13}}"
+cyan = "{{t14}}"
+white = "{{t15}}"

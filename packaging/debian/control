@@ -1,0 +1,74 @@
+Source: waxwing
+Section: x11
+Priority: optional
+Maintainer: Jacob Holby <OkuuCrow@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13),
+               cargo (>= 1.91),
+               rustc (>= 1.91)
+Standards-Version: 4.7.2
+Homepage: https://github.com/OkuuCrow/waxwing
+Vcs-Git: https://github.com/OkuuCrow/waxwing.git
+Vcs-Browser: https://github.com/OkuuCrow/waxwing
+Rules-Requires-Root: no
+
+Package: waxwing
+Architecture: any
+Depends: ${misc:Depends},
+         ${shlibs:Depends},
+         dbus-user-session | dbus-x11,
+         libglib2.0-bin,
+         niri (>= 26.04),
+         qml6-module-qtquick,
+         qml6-module-qtquick-controls,
+         qml6-module-qtquick-effects,
+         qml6-module-qtquick-layouts,
+         qml6-module-qtquick-shapes,
+         qml6-module-qtquick-templates,
+         qml6-module-qtquick-window,
+         qt6-svg-plugins,
+         quickshell (>= 0.3.0),
+         swaybg,
+         wireplumber,
+         wl-clipboard,
+         xdg-utils
+Recommends: bluez,
+            brightnessctl,
+            curl,
+            foot | x-terminal-emulator,
+            gammastep,
+            gnome-keyring,
+            nautilus,
+            network-manager,
+            pipewire-pulse,
+            polkitd,
+            power-profiles-daemon | tuned-ppd,
+            qt6-image-formats-plugins,
+            upower,
+            waxwing-wallpapers,
+            xdg-desktop-portal-gnome,
+            xdg-desktop-portal-gtk,
+            xwayland-satellite (>= 0.7)
+Suggests: ddcutil, gnome-control-center, qt6ct, waxwing-doc
+Description: desktop environment built on the niri window manager
+ Waxwing adds a bar, app launcher, notifications, lock screen, calendar
+ and settings to niri, a window manager that puts windows side by side on
+ a strip you can scroll. The colours of the desktop follow the wallpaper.
+ .
+ It has its own entry on the login screen. An existing niri setup is left
+ alone.
+
+Package: waxwing-wallpapers
+Architecture: all
+Depends: ${misc:Depends}
+Enhances: waxwing
+Description: photos used as wallpapers by the Waxwing desktop
+ Six photos under the CC BY-SA 4.0 licence. The names of the
+ photographers are in credits.json and shown in the wallpaper picker.
+
+Package: waxwing-doc
+Architecture: all
+Section: doc
+Depends: ${misc:Depends}
+Description: documentation for the Waxwing desktop
+ Install guide, list of settings, and how the parts of Waxwing talk to
+ each other, as plain Markdown files.

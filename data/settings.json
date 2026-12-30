@@ -1,0 +1,1354 @@
+[
+ {
+  "page": "Look",
+  "key": "look.font",
+  "type": "text",
+  "default": "Atkinson Hyperlegible Next",
+  "label": "Interface font",
+  "help": ""
+ },
+ {
+  "page": "Look",
+  "key": "look.mono_font",
+  "type": "text",
+  "default": "Atkinson Hyperlegible Mono",
+  "label": "Font for changing numbers",
+  "help": ""
+ },
+ {
+  "page": "Look",
+  "key": "look.text_scale",
+  "type": "float",
+  "default": 1.0,
+  "label": "Text size",
+  "help": "Makes all text bigger or smaller.",
+  "min": 0.8,
+  "max": 2.0,
+  "step": 0.05
+ },
+ {
+  "page": "Look",
+  "key": "look.motion",
+  "type": "choice",
+  "default": "normal",
+  "label": "Animations",
+  "help": "",
+  "options": [
+   {
+    "value": "normal",
+    "label": "Normal"
+   },
+   {
+    "value": "reduced",
+    "label": "Reduced"
+   },
+   {
+    "value": "off",
+    "label": "Off"
+   }
+  ]
+ },
+ {
+  "page": "Look",
+  "key": "look.blur",
+  "type": "bool",
+  "default": false,
+  "label": "Blur behind panels",
+  "help": "Uses more GPU power. Needs niri 26.04 or newer."
+ },
+ {
+  "page": "Look",
+  "key": "look.panel_opacity",
+  "type": "float",
+  "default": 1.0,
+  "label": "Panel opacity",
+  "help": "",
+  "min": 0.5,
+  "max": 1.0,
+  "step": 0.05
+ },
+ {
+  "page": "Look",
+  "key": "look.big_targets",
+  "type": "bool",
+  "default": false,
+  "label": "Larger buttons",
+  "help": "Makes everything you click bigger."
+ },
+ {
+  "page": "Look",
+  "key": "look.icon_theme",
+  "type": "text",
+  "default": "",
+  "label": "App icon theme",
+  "help": "Leave empty to use the system one."
+ },
+ {
+  "page": "Look",
+  "key": "look.cursor_theme",
+  "type": "text",
+  "default": "",
+  "label": "Cursor theme",
+  "help": "Leave empty to use the system one."
+ },
+ {
+  "page": "Look",
+  "key": "look.cursor_size",
+  "type": "int",
+  "default": 24,
+  "label": "Cursor size",
+  "help": "",
+  "min": 16,
+  "max": 96,
+  "step": 4
+ },
+ {
+  "page": "Colour",
+  "key": "colour.source",
+  "type": "choice",
+  "default": "wallpaper",
+  "label": "Colours come from",
+  "help": "",
+  "options": [
+   {
+    "value": "wallpaper",
+    "label": "Wallpaper"
+   },
+   {
+    "value": "picked",
+    "label": "A colour I pick"
+   },
+   {
+    "value": "palette",
+    "label": "A ready-made palette"
+   }
+  ]
+ },
+ {
+  "page": "Colour",
+  "key": "colour.picked",
+  "type": "color",
+  "default": "#c8515f",
+  "label": "Picked colour",
+  "help": ""
+ },
+ {
+  "page": "Colour",
+  "key": "colour.palette",
+  "type": "palette",
+  "default": "waxwing",
+  "label": "Ready-made palette",
+  "help": ""
+ },
+ {
+  "page": "Colour",
+  "key": "colour.swatch",
+  "type": "int",
+  "default": 0,
+  "label": "Which wallpaper colour",
+  "help": "0 is the best match. 1 to 4 are other colours found in the picture.",
+  "min": 0,
+  "max": 4,
+  "step": 1
+ },
+ {
+  "page": "Colour",
+  "key": "colour.pinned",
+  "type": "bool",
+  "default": false,
+  "label": "Keep these colours",
+  "help": "Changing the wallpaper won't change the colours."
+ },
+ {
+  "page": "Colour",
+  "key": "colour.strength",
+  "type": "float",
+  "default": 0.6,
+  "label": "Strength",
+  "help": "From nearly grey to very vivid.",
+  "min": 0.0,
+  "max": 1.0,
+  "step": 0.05
+ },
+ {
+  "page": "Colour",
+  "key": "colour.high_contrast",
+  "type": "bool",
+  "default": false,
+  "label": "Higher contrast",
+  "help": ""
+ },
+ {
+  "page": "Colour",
+  "key": "colour.mode",
+  "type": "choice",
+  "default": "dark",
+  "label": "Light or dark",
+  "help": "",
+  "options": [
+   {
+    "value": "dark",
+    "label": "Dark"
+   },
+   {
+    "value": "light",
+    "label": "Light"
+   },
+   {
+    "value": "sunset",
+    "label": "Follow the sun"
+   }
+  ]
+ },
+ {
+  "page": "Colour",
+  "key": "colour.sunrise",
+  "type": "text",
+  "default": "07:00",
+  "label": "Light starts at",
+  "help": "Used by \"Follow the sun\" when no location is set."
+ },
+ {
+  "page": "Colour",
+  "key": "colour.sunset",
+  "type": "text",
+  "default": "18:30",
+  "label": "Dark starts at",
+  "help": ""
+ },
+ {
+  "page": "Colour",
+  "key": "colour.latitude",
+  "type": "float",
+  "default": 0.0,
+  "label": "Latitude",
+  "help": "Set both to work out real sunrise and sunset. Stays on this computer.",
+  "min": -90,
+  "max": 90,
+  "step": 0.1
+ },
+ {
+  "page": "Colour",
+  "key": "colour.longitude",
+  "type": "float",
+  "default": 0.0,
+  "label": "Longitude",
+  "help": "",
+  "min": -180,
+  "max": 180,
+  "step": 0.1
+ },
+ {
+  "page": "Colour",
+  "key": "colour.apps",
+  "type": "list",
+  "default": [
+   "niri",
+   "gtk",
+   "qt"
+  ],
+  "label": "Apps that get these colours",
+  "help": "See the App colours page.",
+  "hidden": true
+ },
+ {
+  "page": "Wallpaper",
+  "key": "wallpaper.path",
+  "type": "text",
+  "default": "",
+  "label": "Current wallpaper",
+  "help": "",
+  "hidden": true
+ },
+ {
+  "page": "Wallpaper",
+  "key": "wallpaper.light_path",
+  "type": "text",
+  "default": "",
+  "label": "Wallpaper for light mode",
+  "help": "Leave empty to use the same one."
+ },
+ {
+  "page": "Wallpaper",
+  "key": "wallpaper.folders",
+  "type": "list",
+  "default": [
+   "~/Pictures/Wallpapers",
+   "~/Pictures"
+  ],
+  "label": "Folders to look in",
+  "help": ""
+ },
+ {
+  "page": "Wallpaper",
+  "key": "wallpaper.fill",
+  "type": "choice",
+  "default": "fill",
+  "label": "How it fits",
+  "help": "",
+  "options": [
+   {
+    "value": "fill",
+    "label": "Fill"
+   },
+   {
+    "value": "fit",
+    "label": "Fit"
+   },
+   {
+    "value": "center",
+    "label": "Centre"
+   },
+   {
+    "value": "tile",
+    "label": "Tile"
+   },
+   {
+    "value": "stretch",
+    "label": "Stretch"
+   }
+  ]
+ },
+ {
+  "page": "Wallpaper",
+  "key": "wallpaper.slideshow",
+  "type": "bool",
+  "default": false,
+  "label": "Slideshow",
+  "help": ""
+ },
+ {
+  "page": "Wallpaper",
+  "key": "wallpaper.slideshow_minutes",
+  "type": "int",
+  "default": 30,
+  "label": "Minutes per picture",
+  "help": "",
+  "min": 1,
+  "max": 1440,
+  "step": 5
+ },
+ {
+  "page": "Wallpaper",
+  "key": "wallpaper.monitors",
+  "type": "table",
+  "default": {},
+  "label": "Different picture per monitor",
+  "help": "",
+  "hidden": true
+ },
+ {
+  "page": "Bar",
+  "key": "bar.edge",
+  "type": "choice",
+  "default": "top",
+  "label": "Where the bar sits",
+  "help": "",
+  "options": [
+   {
+    "value": "top",
+    "label": "Top"
+   },
+   {
+    "value": "bottom",
+    "label": "Bottom"
+   }
+  ]
+ },
+ {
+  "page": "Bar",
+  "key": "bar.height",
+  "type": "int",
+  "default": 34,
+  "label": "Height",
+  "help": "",
+  "min": 26,
+  "max": 64,
+  "step": 1
+ },
+ {
+  "page": "Bar",
+  "key": "bar.auto_hide",
+  "type": "bool",
+  "default": false,
+  "label": "Hide until the pointer reaches the edge",
+  "help": ""
+ },
+ {
+  "page": "Bar",
+  "key": "bar.left",
+  "type": "list",
+  "default": [
+   "menu",
+   "workspaces",
+   "window-title"
+  ],
+  "label": "Left side",
+  "help": "",
+  "hidden": true
+ },
+ {
+  "page": "Bar",
+  "key": "bar.center",
+  "type": "list",
+  "default": [
+   "pins"
+  ],
+  "label": "Middle",
+  "help": "",
+  "hidden": true
+ },
+ {
+  "page": "Bar",
+  "key": "bar.right",
+  "type": "list",
+  "default": [
+   "media",
+   "system",
+   "tray",
+   "privacy",
+   "status",
+   "clock"
+  ],
+  "label": "Right side",
+  "help": "",
+  "hidden": true
+ },
+ {
+  "page": "Bar",
+  "key": "bar.monitor",
+  "type": "table",
+  "default": {},
+  "label": "Changes for one monitor",
+  "help": "",
+  "hidden": true
+ },
+ {
+  "page": "Bar",
+  "key": "bar.title_length",
+  "type": "int",
+  "default": 280,
+  "label": "Longest window title",
+  "help": "In pixels.",
+  "min": 80,
+  "max": 800,
+  "step": 20
+ },
+ {
+  "page": "Bar",
+  "key": "bar.tray_hidden",
+  "type": "list",
+  "default": [],
+  "label": "Tray icons to tuck away",
+  "help": "Write part of the app's name."
+ },
+ {
+  "page": "Workspaces",
+  "key": "workspaces.style",
+  "type": "choice",
+  "default": "candles",
+  "label": "How workspaces look",
+  "help": "",
+  "options": [
+   {
+    "value": "candles",
+    "label": "Candles"
+   },
+   {
+    "value": "numbers",
+    "label": "Numbers"
+   },
+   {
+    "value": "names",
+    "label": "Names"
+   },
+   {
+    "value": "dots",
+    "label": "Dots"
+   },
+   {
+    "value": "icons",
+    "label": "App icons"
+   },
+   {
+    "value": "strip",
+    "label": "Strip map"
+   }
+  ]
+ },
+ {
+  "page": "Workspaces",
+  "key": "workspaces.show_others",
+  "type": "bool",
+  "default": false,
+  "label": "Show other monitors' workspaces",
+  "help": ""
+ },
+ {
+  "page": "Workspaces",
+  "key": "workspaces.scroll",
+  "type": "bool",
+  "default": true,
+  "label": "Scroll on the bar to switch",
+  "help": ""
+ },
+ {
+  "page": "Pinned apps",
+  "key": "pins.apps",
+  "type": "list",
+  "default": [
+   "firefox",
+   "org.mozilla.firefox",
+   "org.gnome.Nautilus",
+   "org.kde.dolphin",
+   "thunar",
+   "foot",
+   "Alacritty",
+   "kitty"
+  ],
+  "label": "Pinned apps",
+  "help": "Apps that aren't installed are skipped. Drag them on the bar to reorder."
+ },
+ {
+  "page": "Pinned apps",
+  "key": "pins.icon_size",
+  "type": "int",
+  "default": 20,
+  "label": "Icon size",
+  "help": "",
+  "min": 14,
+  "max": 40,
+  "step": 1
+ },
+ {
+  "page": "Pinned apps",
+  "key": "pins.show_running",
+  "type": "bool",
+  "default": true,
+  "label": "Also show running apps that aren't pinned",
+  "help": ""
+ },
+ {
+  "page": "System readings",
+  "key": "system.show",
+  "type": "list",
+  "default": [
+   "cpu",
+   "gpu",
+   "ram"
+  ],
+  "label": "Show on the bar",
+  "help": "cpu, gpu, ram, disk, net"
+ },
+ {
+  "page": "System readings",
+  "key": "system.style",
+  "type": "choice",
+  "default": "number",
+  "label": "Shown as",
+  "help": "",
+  "options": [
+   {
+    "value": "number",
+    "label": "Numbers"
+   },
+   {
+    "value": "graph",
+    "label": "Small graphs"
+   }
+  ]
+ },
+ {
+  "page": "System readings",
+  "key": "system.only_when_high",
+  "type": "bool",
+  "default": false,
+  "label": "Hide until something is high",
+  "help": ""
+ },
+ {
+  "page": "System readings",
+  "key": "system.temperature",
+  "type": "choice",
+  "default": "c",
+  "label": "Temperature in",
+  "help": "",
+  "options": [
+   {
+    "value": "c",
+    "label": "Celsius"
+   },
+   {
+    "value": "f",
+    "label": "Fahrenheit"
+   }
+  ]
+ },
+ {
+  "page": "System readings",
+  "key": "system.interval",
+  "type": "int",
+  "default": 2,
+  "label": "Seconds between readings",
+  "help": "",
+  "min": 1,
+  "max": 30,
+  "step": 1
+ },
+ {
+  "page": "System readings",
+  "key": "system.warn_use",
+  "type": "int",
+  "default": 90,
+  "label": "Warn above this much use",
+  "help": "Percent.",
+  "min": 50,
+  "max": 100,
+  "step": 5
+ },
+ {
+  "page": "System readings",
+  "key": "system.warn_cpu",
+  "type": "int",
+  "default": 85,
+  "label": "Warn above this CPU temperature",
+  "help": "Always in Celsius.",
+  "min": 50,
+  "max": 110,
+  "step": 1
+ },
+ {
+  "page": "System readings",
+  "key": "system.warn_gpu",
+  "type": "int",
+  "default": 83,
+  "label": "Warn above this GPU temperature",
+  "help": "",
+  "min": 50,
+  "max": 110,
+  "step": 1
+ },
+ {
+  "page": "System readings",
+  "key": "system.warn_ram",
+  "type": "int",
+  "default": 80,
+  "label": "Warn above this RAM temperature",
+  "help": "",
+  "min": 40,
+  "max": 100,
+  "step": 1
+ },
+ {
+  "page": "Date and calendar",
+  "key": "clock.format",
+  "type": "text",
+  "default": "",
+  "label": "Bar format",
+  "help": "Leave empty for your language's normal format. Example: ddd d MMM  HH:mm"
+ },
+ {
+  "page": "Date and calendar",
+  "key": "clock.hours",
+  "type": "choice",
+  "default": "auto",
+  "label": "Clock",
+  "help": "",
+  "options": [
+   {
+    "value": "auto",
+    "label": "Same as my language"
+   },
+   {
+    "value": "24",
+    "label": "24 hour"
+   },
+   {
+    "value": "12",
+    "label": "12 hour"
+   }
+  ]
+ },
+ {
+  "page": "Date and calendar",
+  "key": "clock.seconds",
+  "type": "bool",
+  "default": false,
+  "label": "Show seconds",
+  "help": ""
+ },
+ {
+  "page": "Date and calendar",
+  "key": "calendar.week_numbers",
+  "type": "bool",
+  "default": false,
+  "label": "Week numbers",
+  "help": ""
+ },
+ {
+  "page": "Date and calendar",
+  "key": "calendar.first_day",
+  "type": "choice",
+  "default": "auto",
+  "label": "Week starts on",
+  "help": "",
+  "options": [
+   {
+    "value": "auto",
+    "label": "Same as my language"
+   },
+   {
+    "value": "monday",
+    "label": "Monday"
+   },
+   {
+    "value": "sunday",
+    "label": "Sunday"
+   },
+   {
+    "value": "saturday",
+    "label": "Saturday"
+   }
+  ]
+ },
+ {
+  "page": "Date and calendar",
+  "key": "calendar.folder",
+  "type": "text",
+  "default": "~/.local/share/calendars",
+  "label": "Calendar folder",
+  "help": "One folder per calendar, one .ics file per event. Works with khal and vdirsyncer."
+ },
+ {
+  "page": "Date and calendar",
+  "key": "calendar.feeds",
+  "type": "list",
+  "default": [],
+  "label": "Calendar links to follow",
+  "help": "Web addresses that end in .ics. Each one is downloaded once an hour from the address you write here."
+ },
+ {
+  "page": "Date and calendar",
+  "key": "calendar.remind_minutes",
+  "type": "int",
+  "default": 10,
+  "label": "Remind me this many minutes before",
+  "help": "0 turns reminders off.",
+  "min": 0,
+  "max": 120,
+  "step": 5
+ },
+ {
+  "page": "Date and calendar",
+  "key": "calendar.world_clocks",
+  "type": "list",
+  "default": [
+   "Europe/London",
+   "Asia/Seoul"
+  ],
+  "label": "World clocks",
+  "help": "Names such as Europe/London."
+ },
+ {
+  "page": "Date and calendar",
+  "key": "calendar.birthday",
+  "type": "text",
+  "default": "",
+  "label": "Your birthday",
+  "help": "Month and day, like 04-23."
+ },
+ {
+  "page": "Date and calendar",
+  "key": "calendar.focus_minutes",
+  "type": "int",
+  "default": 25,
+  "label": "Focus timer length",
+  "help": "",
+  "min": 5,
+  "max": 120,
+  "step": 5
+ },
+ {
+  "page": "Notifications",
+  "key": "notifications.dnd",
+  "type": "bool",
+  "default": false,
+  "label": "Do Not Disturb",
+  "help": ""
+ },
+ {
+  "page": "Notifications",
+  "key": "notifications.dnd_from",
+  "type": "text",
+  "default": "",
+  "label": "Quiet from",
+  "help": "Like 22:00. Leave empty for no schedule."
+ },
+ {
+  "page": "Notifications",
+  "key": "notifications.dnd_to",
+  "type": "text",
+  "default": "",
+  "label": "Quiet until",
+  "help": ""
+ },
+ {
+  "page": "Notifications",
+  "key": "notifications.dnd_sharing",
+  "type": "bool",
+  "default": true,
+  "label": "Quiet while sharing the screen",
+  "help": ""
+ },
+ {
+  "page": "Notifications",
+  "key": "notifications.dnd_fullscreen",
+  "type": "bool",
+  "default": true,
+  "label": "Quiet while something is fullscreen",
+  "help": ""
+ },
+ {
+  "page": "Notifications",
+  "key": "notifications.seconds",
+  "type": "int",
+  "default": 6,
+  "label": "Stay on screen for",
+  "help": "Seconds.",
+  "min": 2,
+  "max": 60,
+  "step": 1
+ },
+ {
+  "page": "Notifications",
+  "key": "notifications.corner",
+  "type": "choice",
+  "default": "top-right",
+  "label": "Where they show",
+  "help": "",
+  "options": [
+   {
+    "value": "top-right",
+    "label": "Top right"
+   },
+   {
+    "value": "top-left",
+    "label": "Top left"
+   },
+   {
+    "value": "bottom-right",
+    "label": "Bottom right"
+   },
+   {
+    "value": "bottom-left",
+    "label": "Bottom left"
+   }
+  ]
+ },
+ {
+  "page": "Notifications",
+  "key": "notifications.keep",
+  "type": "int",
+  "default": 100,
+  "label": "How many to remember",
+  "help": "",
+  "min": 0,
+  "max": 1000,
+  "step": 50
+ },
+ {
+  "page": "Notifications",
+  "key": "notifications.never",
+  "type": "list",
+  "default": [],
+  "label": "Apps that never notify",
+  "help": ""
+ },
+ {
+  "page": "Notifications",
+  "key": "notifications.quiet",
+  "type": "list",
+  "default": [],
+  "label": "Apps that go straight to history",
+  "help": ""
+ },
+ {
+  "page": "Lock and power",
+  "key": "lock.minutes",
+  "type": "int",
+  "default": 10,
+  "label": "Lock after",
+  "help": "Minutes without input. 0 is never.",
+  "min": 0,
+  "max": 180,
+  "step": 1
+ },
+ {
+  "page": "Lock and power",
+  "key": "lock.screen_off_minutes",
+  "type": "int",
+  "default": 12,
+  "label": "Turn the screen off after",
+  "help": "",
+  "min": 0,
+  "max": 180,
+  "step": 1
+ },
+ {
+  "page": "Lock and power",
+  "key": "lock.sleep_minutes",
+  "type": "int",
+  "default": 0,
+  "label": "Sleep after",
+  "help": "",
+  "min": 0,
+  "max": 600,
+  "step": 5
+ },
+ {
+  "page": "Lock and power",
+  "key": "lock.battery_minutes",
+  "type": "int",
+  "default": 5,
+  "label": "Lock after, on battery",
+  "help": "",
+  "min": 0,
+  "max": 180,
+  "step": 1
+ },
+ {
+  "page": "Lock and power",
+  "key": "lock.battery_screen_off_minutes",
+  "type": "int",
+  "default": 6,
+  "label": "Turn the screen off after, on battery",
+  "help": "",
+  "min": 0,
+  "max": 180,
+  "step": 1
+ },
+ {
+  "page": "Lock and power",
+  "key": "lock.battery_sleep_minutes",
+  "type": "int",
+  "default": 15,
+  "label": "Sleep after, on battery",
+  "help": "",
+  "min": 0,
+  "max": 600,
+  "step": 5
+ },
+ {
+  "page": "Lock and power",
+  "key": "lock.before_sleep",
+  "type": "bool",
+  "default": true,
+  "label": "Lock before sleeping",
+  "help": ""
+ },
+ {
+  "page": "Lock and power",
+  "key": "lock.show_notifications",
+  "type": "choice",
+  "default": "count",
+  "label": "Notifications on the lock screen",
+  "help": "",
+  "options": [
+   {
+    "value": "none",
+    "label": "None"
+   },
+   {
+    "value": "count",
+    "label": "Only how many"
+   }
+  ]
+ },
+ {
+  "page": "Lock and power",
+  "key": "lock.fingerprint",
+  "type": "bool",
+  "default": false,
+  "label": "Also accept a fingerprint",
+  "help": "Needs fprintd and an enrolled finger."
+ },
+ {
+  "page": "Lock and power",
+  "key": "lock.on_lid_close",
+  "type": "bool",
+  "default": true,
+  "label": "Lock when the lid closes",
+  "help": ""
+ },
+ {
+  "page": "Lock and power",
+  "key": "power.confirm_seconds",
+  "type": "int",
+  "default": 5,
+  "label": "Time to change your mind",
+  "help": "Seconds before a shutdown or restart happens.",
+  "min": 0,
+  "max": 30,
+  "step": 1
+ },
+ {
+  "page": "Night light",
+  "key": "nightlight.on",
+  "type": "bool",
+  "default": false,
+  "label": "Night light",
+  "help": ""
+ },
+ {
+  "page": "Night light",
+  "key": "nightlight.temperature",
+  "type": "int",
+  "default": 4000,
+  "label": "Warmth",
+  "help": "Lower is more orange.",
+  "min": 2000,
+  "max": 6000,
+  "step": 100
+ },
+ {
+  "page": "Night light",
+  "key": "nightlight.follow_sun",
+  "type": "bool",
+  "default": false,
+  "label": "Only after dark",
+  "help": ""
+ },
+ {
+  "page": "Windows",
+  "key": "windows.gaps",
+  "type": "int",
+  "default": 10,
+  "label": "Space between windows",
+  "help": "",
+  "min": 0,
+  "max": 64,
+  "step": 1
+ },
+ {
+  "page": "Windows",
+  "key": "windows.border",
+  "type": "int",
+  "default": 2,
+  "label": "Border width",
+  "help": "",
+  "min": 0,
+  "max": 12,
+  "step": 1
+ },
+ {
+  "page": "Windows",
+  "key": "windows.radius",
+  "type": "int",
+  "default": 8,
+  "label": "Corner radius",
+  "help": "",
+  "min": 0,
+  "max": 24,
+  "step": 1
+ },
+ {
+  "page": "Windows",
+  "key": "windows.shadow",
+  "type": "bool",
+  "default": false,
+  "label": "Shadows",
+  "help": ""
+ },
+ {
+  "page": "Windows",
+  "key": "windows.titlebars",
+  "type": "bool",
+  "default": false,
+  "label": "Let apps draw their own title bars",
+  "help": ""
+ },
+ {
+  "page": "Windows",
+  "key": "windows.default_width",
+  "type": "float",
+  "default": 0.5,
+  "label": "New windows take",
+  "help": "1 is the whole screen.",
+  "min": 0.2,
+  "max": 1.0,
+  "step": 0.05
+ },
+ {
+  "page": "Windows",
+  "key": "windows.center",
+  "type": "choice",
+  "default": "never",
+  "label": "Centre the focused column",
+  "help": "",
+  "options": [
+   {
+    "value": "never",
+    "label": "Never"
+   },
+   {
+    "value": "on-overflow",
+    "label": "When it doesn't fit"
+   },
+   {
+    "value": "always",
+    "label": "Always"
+   }
+  ]
+ },
+ {
+  "page": "Windows",
+  "key": "windows.focus_follows_mouse",
+  "type": "bool",
+  "default": false,
+  "label": "Focus follows the pointer",
+  "help": ""
+ },
+ {
+  "page": "Windows",
+  "key": "windows.tap_super",
+  "type": "bool",
+  "default": true,
+  "label": "Tap Super for the overview",
+  "help": "Needs niri 26.12."
+ },
+ {
+  "page": "Windows",
+  "key": "windows.hot_corner",
+  "type": "bool",
+  "default": true,
+  "label": "Top left corner opens the overview",
+  "help": ""
+ },
+ {
+  "page": "Windows",
+  "key": "windows.rules",
+  "type": "tables",
+  "default": [],
+  "label": "Rules",
+  "help": "",
+  "hidden": true
+ },
+ {
+  "page": "Windows",
+  "key": "windows.shortcuts",
+  "type": "tables",
+  "default": [],
+  "label": "Your own shortcuts",
+  "help": "",
+  "hidden": true
+ },
+ {
+  "page": "Keyboard and touchpad",
+  "key": "input.layouts",
+  "type": "text",
+  "default": "",
+  "label": "Keyboard layouts",
+  "help": "Like us,ru. Leave empty to use the system's."
+ },
+ {
+  "page": "Keyboard and touchpad",
+  "key": "input.options",
+  "type": "text",
+  "default": "",
+  "label": "Keyboard options",
+  "help": "XKB options, like compose:ralt,ctrl:nocaps"
+ },
+ {
+  "page": "Keyboard and touchpad",
+  "key": "input.repeat_delay",
+  "type": "int",
+  "default": 600,
+  "label": "Wait before repeating",
+  "help": "Milliseconds.",
+  "min": 150,
+  "max": 1500,
+  "step": 50
+ },
+ {
+  "page": "Keyboard and touchpad",
+  "key": "input.repeat_rate",
+  "type": "int",
+  "default": 25,
+  "label": "Repeat speed",
+  "help": "Characters per second.",
+  "min": 5,
+  "max": 100,
+  "step": 5
+ },
+ {
+  "page": "Keyboard and touchpad",
+  "key": "input.tap",
+  "type": "bool",
+  "default": true,
+  "label": "Tap to click",
+  "help": ""
+ },
+ {
+  "page": "Keyboard and touchpad",
+  "key": "input.natural_scroll",
+  "type": "bool",
+  "default": true,
+  "label": "Natural scrolling on the touchpad",
+  "help": ""
+ },
+ {
+  "page": "Keyboard and touchpad",
+  "key": "input.pointer_speed",
+  "type": "float",
+  "default": 0.0,
+  "label": "Pointer speed",
+  "help": "",
+  "min": -1.0,
+  "max": 1.0,
+  "step": 0.1
+ },
+ {
+  "page": "Launcher",
+  "key": "launcher.files",
+  "type": "bool",
+  "default": true,
+  "label": "Search files",
+  "help": ""
+ },
+ {
+  "page": "Launcher",
+  "key": "launcher.file_folders",
+  "type": "list",
+  "default": [
+   "~"
+  ],
+  "label": "Folders to search",
+  "help": ""
+ },
+ {
+  "page": "Launcher",
+  "key": "launcher.max_results",
+  "type": "int",
+  "default": 9,
+  "label": "Results shown",
+  "help": "",
+  "min": 4,
+  "max": 20,
+  "step": 1
+ },
+ {
+  "page": "Launcher",
+  "key": "launcher.terminal",
+  "type": "text",
+  "default": "",
+  "label": "Terminal",
+  "help": "Leave empty to use the first one found."
+ },
+ {
+  "page": "Launcher",
+  "key": "launcher.web",
+  "type": "tables",
+  "default": [
+   {
+    "key": "w",
+    "name": "Wikipedia",
+    "url": "https://en.wikipedia.org/w/index.php?search=%s"
+   }
+  ],
+  "label": "Web searches",
+  "help": "",
+  "hidden": true
+ },
+ {
+  "page": "Clipboard",
+  "key": "clipboard.on",
+  "type": "bool",
+  "default": true,
+  "label": "Remember what I copy",
+  "help": ""
+ },
+ {
+  "page": "Clipboard",
+  "key": "clipboard.keep",
+  "type": "int",
+  "default": 100,
+  "label": "How many to remember",
+  "help": "",
+  "min": 10,
+  "max": 1000,
+  "step": 10
+ },
+ {
+  "page": "Clipboard",
+  "key": "clipboard.clear_days",
+  "type": "int",
+  "default": 7,
+  "label": "Forget after",
+  "help": "Days. 0 is never. Pinned ones stay.",
+  "min": 0,
+  "max": 365,
+  "step": 1
+ },
+ {
+  "page": "Clipboard",
+  "key": "clipboard.images",
+  "type": "bool",
+  "default": true,
+  "label": "Remember pictures too",
+  "help": ""
+ },
+ {
+  "page": "Advanced",
+  "key": "hooks",
+  "type": "tables",
+  "default": [],
+  "label": "Run a command when something happens",
+  "help": "",
+  "hidden": true
+ },
+ {
+  "page": "Advanced",
+  "key": "plugins.enabled",
+  "type": "list",
+  "default": [],
+  "label": "Plugins that are on",
+  "help": "",
+  "hidden": true
+ },
+ {
+  "page": "Advanced",
+  "key": "widgets.script",
+  "type": "tables",
+  "default": [],
+  "label": "Script widgets",
+  "help": "",
+  "hidden": true
+ },
+ {
+  "page": "Advanced",
+  "key": "displays.saved",
+  "type": "tables",
+  "default": [],
+  "label": "Saved monitor setups",
+  "help": "",
+  "hidden": true
+ },
+ {
+  "page": "Advanced",
+  "key": "tokens",
+  "type": "table",
+  "default": {},
+  "label": "Design token changes",
+  "help": "",
+  "hidden": true
+ },
+ {
+  "page": "Advanced",
+  "key": "firstrun.done",
+  "type": "bool",
+  "default": false,
+  "label": "First run finished",
+  "help": "",
+  "hidden": true
+ }
+]

@@ -1,0 +1,56 @@
+#!/usr/bin/make -f
+# niri's release has a second file with the Rust libraries in it. We unpack it
+# to vendor/, so this builds without internet.
+
+export CARGO_HOME = $(CURDIR)/debian/cargo
+# Shown by "niri --version". Set it to the commit of the release tag.
+export NIRI_BUILD_COMMIT = 916ab0a
+
+UNITDIR = debian/niri/usr/lib/systemd/user
+
+%:
+	dh $@
+
+# smithay comes from git, so it needs its own lines here. If a new niri uses
+# another commit, copy it from Cargo.lock.
+override_dh_auto_configure:
+	mkdir -p $(CARGO_HOME)
+	sed 's#@VENDOR@#$(CURDIR)/vendor#' debian/cargo-config.toml > $(CARGO_HOME)/config.toml
+
+override_dh_auto_build:
+	cargo build --release --frozen
+	target/release/niri completions bash > target/niri.bash
+	target/release/niri completions zsh > target/_niri
+	target/release/niri completions fish > target/niri.fish
+
+override_dh_auto_install:
+	install -Dm755 target/release/niri debian/niri/usr/bin/niri
+	install -Dm755 resources/niri-session debian/niri/usr/bin/niri-session
+	install -Dm644 resources/niri.desktop debian/niri/usr/share/wayland-sessions/niri.desktop
+	install -Dm644 resources/niri-portals.conf debian/niri/usr/share/xdg-desktop-portal/niri-portals.conf
+	install -Dm644 resources/niri.service $(UNITDIR)/niri.service
+	install -Dm644 resources/niri-shutdown.target $(UNITDIR)/niri-shutdown.target
+	install -Dm644 resources/rs.bxt.niri.desktop debian/niri/usr/share/applications/rs.bxt.niri.desktop
+	install -Dm644 resources/niri.png debian/niri/usr/share/icons/hicolor/256x256/apps/niri.png
+	install -Dm644 resources/niri.svg debian/niri/usr/share/icons/hicolor/scalable/apps/niri.svg
+	install -Dm644 target/niri.bash debian/niri/usr/share/bash-completion/completions/niri
+	install -Dm644 target/_niri debian/niri/usr/share/zsh/vendor-completions/_niri
+	install -Dm644 target/niri.fish debian/niri/usr/share/fish/vendor_completions.d/niri.fish
+
+# The tests start many small niri copies and need a lot of open files, which
+# build servers don't allow. niri runs them before each release.
+override_dh_auto_test:
+
+# niri wants readable crash reports, so keep the names of functions.
+override_dh_strip:
+	dh_strip --no-automatic-dbgsym -Xusr/bin/niri
+
+# Not a service to turn on, the login screen starts it.
+override_dh_installsystemduser:
+
+override_dh_auto_clean:
+	rm -rf target debian/cargo
+
+# cargo checks that the *.orig files in vendor/ are still there.
+override_dh_clean:
+	dh_clean --exclude=vendor

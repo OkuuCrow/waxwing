@@ -1,0 +1,17 @@
+etc/pam.d/waxwing
+usr/bin
+usr/lib/systemd/user
+usr/share/applications
+usr/share/bash-completion
+usr/share/fish/vendor_completions.d
+usr/share/fonts/waxwing
+usr/share/icons
+usr/share/wayland-sessions
+usr/share/waxwing/assets
+usr/share/waxwing/data/*.json
+usr/share/waxwing/data/*.kdl
+usr/share/waxwing/data/*.tsv
+usr/share/waxwing/data/templates
+usr/share/waxwing/nvidia
+usr/share/waxwing/shell
+usr/share/zsh/vendor-completions

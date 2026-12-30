@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Waxwing Settings
+Comment=Change how the Waxwing desktop looks and works
+Exec=waxwing settings
+Icon=waxwing
+Type=Application
+Categories=Settings;DesktopSettings;
+Keywords=wallpaper;colour;color;bar;monitor;shortcut;keyboard;theme;
+StartupWMClass=waxwing-settings
+StartupNotify=false

@@ -1,0 +1,22 @@
+[package]
+name = "waxwingd"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Background service for the Waxwing desktop"
+
+[dependencies]
+waxwing-proto = { path = "../waxwing-proto" }
+serde_json.workspace = true
+toml_edit = "0.22"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+chrono-tz = "0.10"
+rrule = "0.14"
+notify = "8"
+libloading = "0.8"
+zbus = { version = "5", default-features = false, features = ["blocking-api", "async-io"] }
+base64 = "0.22"
+signal-hook = { version = "0.3", default-features = false, features = ["iterator"] }
+libc = "0.2"

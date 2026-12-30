@@ -1,0 +1,21 @@
+[Unit]
+Description=Waxwing bar and panels
+PartOf=graphical-session.target
+After=graphical-session.target waxwingd.service
+Wants=waxwingd.service
+ConditionEnvironment=WAXWING_SESSION=1
+# "waxwing run-shell" already restarts a crashed bar and has a safe mode.
+# If it gives up too, try it twice more and then leave it off.
+StartLimitIntervalSec=300
+StartLimitBurst=3
+
+[Service]
+Slice=session.slice
+ExecStart=/usr/bin/waxwing run-shell
+Restart=on-failure
+RestartSec=1
+# Same reason as in waxwingd.service: don't close apps opened from the launcher.
+KillMode=process
+
+[Install]
+WantedBy=graphical-session.target

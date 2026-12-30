@@ -1,0 +1,29 @@
+#!/usr/bin/make -f
+export CARGO_HOME = $(CURDIR)/debian/cargo
+# The build asks git for a version and there is no git here.
+export VERGEN_GIT_DESCRIBE = v0.8.3
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+	mkdir -p $(CARGO_HOME)
+	printf '[source.crates-io]\nreplace-with = "vendored-sources"\n\n[source.vendored-sources]\ndirectory = "%s"\n' \
+		"$(CURDIR)/vendor" > $(CARGO_HOME)/config.toml
+
+override_dh_auto_build:
+	cargo build --release --frozen
+
+override_dh_auto_install:
+	install -Dm755 target/release/xwayland-satellite debian/xwayland-satellite/usr/bin/xwayland-satellite
+	install -Dm644 xwayland-satellite.man debian/xwayland-satellite/usr/share/man/man1/xwayland-satellite.1
+
+# The tests need a running Xwayland.
+override_dh_auto_test:
+
+override_dh_auto_clean:
+	rm -rf target debian/cargo
+
+# cargo checks that the *.orig files in vendor/ are still there.
+override_dh_clean:
+	dh_clean --exclude=vendor
