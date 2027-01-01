@@ -17,6 +17,10 @@ BarButton {
     onScrolled: steps => Daemon.ask("volume", { what: steps > 0 ? "up" : "down" })
     onMiddleClicked: Daemon.ask("volume", { what: "mute" })
 
+    function colour(number) {
+        return Theme.lively === 0 ? Theme.ink : Theme.hue(number);
+    }
+
     // ---- Network
     readonly property var devices: Networking.devices.values
     readonly property var wired: devices.find(d => d.type === DeviceType.Wired && d.connected) ?? null
@@ -51,11 +55,11 @@ BarButton {
         height: parent.height
         Repeater {
             model: [
-                { icon: button.netIcon, color: button.netIcon === "wifi-off" ? Theme.tail : Theme.ink },
-                { icon: Bluetooth.defaultAdapter?.enabled && Bluetooth.devices.values.some(d => d.connected) ? "bluetooth" : "", color: Theme.ink },
-                { icon: button.soundIcon, color: button.soundIcon === "volume-off" ? Theme.inkSoft : Theme.ink },
-                { icon: Daemon.caffeine ? "coffee" : "", color: Theme.ink },
-                { icon: Daemon.nightlight ? "nightlight" : "", color: Theme.ink }
+                { icon: button.netIcon, color: button.netIcon === "wifi-off" ? Theme.tail : button.colour(3) },
+                { icon: Bluetooth.defaultAdapter?.enabled && Bluetooth.devices.values.some(d => d.connected) ? "bluetooth" : "", color: button.colour(3) },
+                { icon: button.soundIcon, color: button.soundIcon === "volume-off" ? Theme.inkSoft : button.colour(4) },
+                { icon: Daemon.caffeine ? "coffee" : "", color: button.colour(1) },
+                { icon: Daemon.nightlight ? "nightlight" : "", color: button.colour(1) }
             ].filter(item => item.icon)
             Icon {
                 required property var modelData

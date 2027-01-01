@@ -1,4 +1,4 @@
-// Step 3: tick the apps you want on the bar.
+// Step 4: tick the apps you want on the bar.
 
 import QtQuick
 import Quickshell

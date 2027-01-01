@@ -1,0 +1,41 @@
+#!/bin/sh
+# The Waxwing login screen, for greetd.
+#   waxwing-greeter            starts it (greetd does this)
+#   waxwing-greeter copy-look  gives it your colours and wallpaper (use sudo)
+#   waxwing-greeter show       only the screen itself (niri does this)
+
+share="${WAXWING_SHARE:-/usr/local/share/waxwing}"
+[ -d "$share" ] || share=/usr/share/waxwing
+folder="${WAXWING_GREETER_FOLDER:-/var/lib/waxwing-greeter}"
+
+case "${1:-}" in
+    show)
+        exec quickshell -p "$share/shell/greeter.qml"
+        ;;
+    copy-look)
+        if [ "$(id -u)" != 0 ] || [ -z "${SUDO_USER:-}" ]; then
+            echo "Run this with sudo: sudo waxwing-greeter copy-look" >&2
+            exit 1
+        fi
+        # Ask Waxwing as you, not as root.
+        id="$(id -u "$SUDO_USER")"
+        ask() { sudo -u "$SUDO_USER" XDG_RUNTIME_DIR="/run/user/$id" waxwing "$@"; }
+        colours="$(ask colour show --json)" || exit 1
+        picture="$(ask wallpaper current)" || exit 1
+        mkdir -p "$folder"
+        printf '%s\n' "$colours" > "$folder/palette.json"
+        # Read the picture as you, so this can't copy a file only root can see.
+        # shellcheck disable=SC2024
+        sudo -u "$SUDO_USER" cat "$picture" > "$folder/wallpaper"
+        chmod 644 "$folder/palette.json" "$folder/wallpaper"
+        echo "The login screen uses your colours and wallpaper now."
+        ;;
+    "")
+        export NIRI_CONFIG="$share/greeter/niri.kdl"
+        exec niri
+        ;;
+    *)
+        echo "waxwing-greeter: use it with nothing, or with copy-look" >&2
+        exit 1
+        ;;
+esac

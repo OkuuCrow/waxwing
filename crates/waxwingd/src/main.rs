@@ -4,21 +4,42 @@
 //! settings. The bar and panels are a separate program that connects here.
 
 mod app;
+mod arrange;
+mod automations;
+mod backup;
+mod breaks;
 mod calendar;
+mod capture;
 mod clipboard;
 mod commands;
+mod cursors;
+mod desktop;
+mod devices;
+mod drives;
+mod effects;
+mod focus;
+mod forecast;
+mod gamemode;
 mod hub;
+mod icons;
 mod kdl;
+mod network;
 mod niri;
 mod palette;
+mod power;
+mod screentime;
 mod search;
 mod sensors;
 mod settings;
 mod sleep;
+mod store;
 mod sun;
 mod templates;
+mod todo;
+mod updates;
 mod util;
 mod wallpaper;
+mod windows;
 
 use app::App;
 use serde_json::{json, Value};
@@ -77,12 +98,14 @@ fn main() {
         util::log(&problem);
     }
     app.watch_clipboard();
+    app.tell_apps_theme();
+    thread::spawn(store::clean_up);
     if app.settings.lock().unwrap().flag("nightlight.on") {
         app.set_nightlight(true);
     }
 
     // Each job gets its own thread. They mostly sleep.
-    let jobs: [fn(Arc<App>); 6] = [watch_niri, watch_sensors, watch_settings_file, watch_clock, sleep::watch, wait_for_stop];
+    let jobs: [fn(Arc<App>); 8] = [drives::watch, watch_niri, watch_sensors, watch_settings_file, watch_clock, watch_weather, sleep::watch, wait_for_stop];
     for job in jobs {
         let app = app.clone();
         thread::spawn(move || job(app));
@@ -211,6 +234,7 @@ fn handle_event(app: &Arc<App>, event: &Value) {
         }
         return;
     }
+    app.windows.lock().unwrap().before(event);
     let (known, world, open_windows) = {
         let mut world = app.world.lock().unwrap();
         let known = world.apply(event);
@@ -221,6 +245,7 @@ fn handle_event(app: &Arc<App>, event: &Value) {
         return;
     }
     app.hub.publish("niri", world);
+    windows::after(app, event);
     if event.get("WindowClosed").is_some() {
         let mut list = app.scratchpad.lock().unwrap();
         list.retain(|id| open_windows.contains(id));
@@ -302,7 +327,10 @@ fn watch_clock(app: Arc<App>) {
     let mut last_minute = 0;
     let mut last_slide = Instant::now();
     let mut last_feeds: Option<Instant> = None;
+    let mut last_updates: Option<Instant> = None;
     let mut reminded: Vec<String> = Vec::new();
+    let mut told: Vec<String> = Vec::new();
+    let mut counting = app.settings.lock().unwrap().flag("screentime.on");
     loop {
         thread::sleep(Duration::from_secs(1));
         let now = util::now();
@@ -314,7 +342,31 @@ fn watch_clock(app: Arc<App>) {
         };
         if let Some(timer) = finished {
             app.hub.publish("timer", Value::Null);
-            app.hub.event("timer_done", timer);
+            app.hub.event("timer_done", timer.clone());
+            focus::finished(&app, &timer);
+        }
+
+        // Time for a break? Only count when you're really here.
+        let here = !app.is_locked() && app.hub.get("idle") != true;
+        match app.break_plan() {
+            Some(plan) => {
+                let due = app.breaks.lock().unwrap().tick(plan, here);
+                if let Some((kind, seconds)) = due {
+                    app.hub.event("break", json!({ "kind": kind, "seconds": seconds }));
+                }
+            }
+            None => app.breaks.lock().unwrap().forget(),
+        }
+        if now % 3 == 0 {
+            automations::check(&app);
+        }
+
+        // Count the app you're using, but not while you're away.
+        if counting && !app.is_locked() && app.hub.get("idle") != true {
+            let world = app.world.lock().unwrap();
+            let name = world.windows.iter().find(|w| w["is_focused"] == true).and_then(|w| w["app_id"].as_str()).unwrap_or("").to_string();
+            drop(world);
+            app.screentime.lock().unwrap().tick(&name);
         }
 
         if now / 60 == last_minute {
@@ -322,6 +374,18 @@ fn watch_clock(app: Arc<App>) {
         }
         last_minute = now / 60;
         app.check_time();
+        app.check_battery();
+        todo::check(&app, &mut told);
+        app.screentime.lock().unwrap().save();
+        let (look_for_updates, hours) = {
+            let settings = app.settings.lock().unwrap();
+            counting = settings.flag("screentime.on");
+            (settings.flag("updates.check"), settings.number("updates.hours"))
+        };
+        if look_for_updates && last_updates.is_none_or(|time| time.elapsed().as_secs_f64() > hours * 3600.0) {
+            last_updates = Some(Instant::now());
+            updates::check_later(&app);
+        }
 
         let (slideshow, minutes, remind, has_feeds) = {
             let settings = app.settings.lock().unwrap();
@@ -346,5 +410,16 @@ fn watch_clock(app: Arc<App>) {
                 }
             }
         }
+    }
+}
+
+/// Gets the forecast now and then, if that's turned on.
+fn watch_weather(app: Arc<App>) {
+    let mut last = Instant::now();
+    loop {
+        if app.check_weather(last.elapsed().as_secs() / 60) {
+            last = Instant::now();
+        }
+        thread::sleep(Duration::from_secs(1));
     }
 }

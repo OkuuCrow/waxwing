@@ -47,6 +47,8 @@ Column {
                 width: parent.width
                 height: Math.round(Theme.control * 0.94)
                 title: slot.modelData.title
+                icon: Theme.lively > 0 ? slot.modelData.icon : ""
+                tint: slot.chosen ? Theme.tip : Theme.hue(slot.modelData.group - 1)
                 marked: slot.chosen
                 selected: slot.chosen
                 activeFocusOnTab: slot.chosen

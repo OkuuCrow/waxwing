@@ -13,6 +13,7 @@ ListItem {
     signal pin
     signal forget
     signal open
+    signal readCode
 
     activeFocusOnTab: false
     implicitHeight: what === "image" ? 84 : Math.max(Theme.control + Theme.s2, words.implicitHeight + Theme.s3)
@@ -78,6 +79,13 @@ ListItem {
             label: qsTr("Open")
             activeFocusOnTab: false
             onClicked: item.open()
+        }
+        IconButton {
+            visible: item.busy && item.what === "image"
+            icon: "qr"
+            label: qsTr("Read the QR code in it")
+            activeFocusOnTab: false
+            onClicked: item.readCode()
         }
         IconButton {
             visible: item.busy || (item.entry.pinned ?? false)

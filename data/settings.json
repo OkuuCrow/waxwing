@@ -28,25 +28,52 @@
  },
  {
   "page": "Look",
-  "key": "look.motion",
+  "key": "look.lively",
   "type": "choice",
-  "default": "normal",
-  "label": "Animations",
-  "help": "",
+  "default": "lively",
+  "label": "How much colour",
+  "help": "Quiet only colours what's switched on. Lively colours icons, tiles and headings too.",
   "options": [
    {
-    "value": "normal",
-    "label": "Normal"
+    "value": "quiet",
+    "label": "Quiet"
    },
    {
-    "value": "reduced",
-    "label": "Reduced"
+    "value": "some",
+    "label": "Some"
    },
    {
-    "value": "off",
-    "label": "Off"
+    "value": "lively",
+    "label": "Lively"
    }
   ]
+ },
+ {
+  "page": "Look",
+  "key": "look.corners",
+  "type": "int",
+  "default": 16,
+  "label": "Panel corners",
+  "help": "0 is square.",
+  "min": 0,
+  "max": 28,
+  "step": 2
+ },
+ {
+  "page": "Look",
+  "key": "look.shadow",
+  "type": "bool",
+  "default": true,
+  "label": "Shadows under panels",
+  "help": ""
+ },
+ {
+  "page": "Look",
+  "key": "look.outline",
+  "type": "bool",
+  "default": false,
+  "label": "A thin line around panels",
+  "help": ""
  },
  {
   "page": "Look",
@@ -76,23 +103,15 @@
   "help": "Makes everything you click bigger."
  },
  {
-  "page": "Look",
-  "key": "look.icon_theme",
-  "type": "text",
-  "default": "",
-  "label": "App icon theme",
-  "help": "Leave empty to use the system one."
- },
- {
-  "page": "Look",
+  "page": "Cursors",
   "key": "look.cursor_theme",
   "type": "text",
-  "default": "",
+  "default": "Waxwing",
   "label": "Cursor theme",
   "help": "Leave empty to use the system one."
  },
  {
-  "page": "Look",
+  "page": "Cursors",
   "key": "look.cursor_size",
   "type": "int",
   "default": 24,
@@ -101,6 +120,351 @@
   "min": 16,
   "max": 96,
   "step": 4
+ },
+ {
+  "page": "App icons",
+  "key": "look.icon_theme",
+  "type": "text",
+  "default": "",
+  "label": "App icon theme",
+  "help": "Leave empty to use the system one."
+ },
+ {
+  "page": "Animations",
+  "key": "look.motion",
+  "type": "choice",
+  "default": "playful",
+  "label": "Animations",
+  "help": "Playful things bounce a little. Reduced is short and has no bouncing.",
+  "options": [
+   {
+    "value": "playful",
+    "label": "Playful"
+   },
+   {
+    "value": "normal",
+    "label": "Smooth"
+   },
+   {
+    "value": "reduced",
+    "label": "Reduced"
+   },
+   {
+    "value": "off",
+    "label": "Off"
+   }
+  ]
+ },
+ {
+  "page": "Animations",
+  "key": "look.speed",
+  "type": "float",
+  "default": 1.0,
+  "label": "Speed",
+  "help": "2 is twice as fast.",
+  "min": 0.4,
+  "max": 2.5,
+  "step": 0.1
+ },
+ {
+  "page": "Animations",
+  "key": "windows.open_effect",
+  "type": "choice",
+  "default": "pop",
+  "label": "Windows open with",
+  "help": "Surprise me picks another one every hour.",
+  "options": [
+   {
+    "value": "grow",
+    "label": "Grow"
+   },
+   {
+    "value": "pop",
+    "label": "Pop"
+   },
+   {
+    "value": "feather",
+    "label": "Feather"
+   },
+   {
+    "value": "wax",
+    "label": "Wax"
+   },
+   {
+    "value": "flame",
+    "label": "Flame"
+   },
+   {
+    "value": "ripple",
+    "label": "Ripple"
+   },
+   {
+    "value": "tiles",
+    "label": "Tiles"
+   },
+   {
+    "value": "curtain",
+    "label": "Curtain"
+   },
+   {
+    "value": "swirl",
+    "label": "Swirl"
+   },
+   {
+    "value": "random",
+    "label": "Surprise me"
+   }
+  ]
+ },
+ {
+  "page": "Animations",
+  "key": "windows.close_effect",
+  "type": "choice",
+  "default": "pop",
+  "label": "Windows close with",
+  "help": "",
+  "options": [
+   {
+    "value": "grow",
+    "label": "Grow"
+   },
+   {
+    "value": "pop",
+    "label": "Pop"
+   },
+   {
+    "value": "feather",
+    "label": "Feather"
+   },
+   {
+    "value": "wax",
+    "label": "Wax"
+   },
+   {
+    "value": "flame",
+    "label": "Flame"
+   },
+   {
+    "value": "ripple",
+    "label": "Ripple"
+   },
+   {
+    "value": "tiles",
+    "label": "Tiles"
+   },
+   {
+    "value": "curtain",
+    "label": "Curtain"
+   },
+   {
+    "value": "swirl",
+    "label": "Swirl"
+   },
+   {
+    "value": "random",
+    "label": "Surprise me"
+   }
+  ]
+ },
+ {
+  "page": "Animations",
+  "key": "look.flames",
+  "type": "choice",
+  "default": "still",
+  "label": "Flames",
+  "help": "On the workspace candles, the volume, the lock screen and the bird. Moving ones flicker, smoke and make sparks.",
+  "options": [
+   {
+    "value": "moving",
+    "label": "Moving"
+   },
+   {
+    "value": "still",
+    "label": "Still"
+   },
+   {
+    "value": "none",
+    "label": "None"
+   }
+  ]
+ },
+ {
+  "page": "Animations",
+  "key": "workspaces.fly",
+  "type": "bool",
+  "default": true,
+  "label": "The flame flies to the next candle",
+  "help": ""
+ },
+ {
+  "page": "Animations",
+  "key": "look.loose",
+  "type": "bool",
+  "default": false,
+  "label": "Loose feathers and sparks on the bird",
+  "help": ""
+ },
+ {
+  "page": "Animations",
+  "key": "pins.magnify",
+  "type": "bool",
+  "default": true,
+  "label": "Pinned apps grow under the pointer",
+  "help": ""
+ },
+ {
+  "page": "The bird",
+  "key": "look.bird",
+  "type": "bool",
+  "default": true,
+  "label": "The bird is alive",
+  "help": "It blinks, hops when something happens, nods to music and sleeps during Do Not Disturb."
+ },
+ {
+  "page": "The bird",
+  "key": "look.bar_bird",
+  "type": "choice",
+  "default": "colour",
+  "label": "The bird on the bar",
+  "help": "",
+  "options": [
+   {
+    "value": "colour",
+    "label": "In full colour"
+   },
+   {
+    "value": "one",
+    "label": "One colour, like the icons"
+   }
+  ]
+ },
+ {
+  "page": "The bird",
+  "key": "look.outfit",
+  "type": "choice",
+  "default": "auto",
+  "label": "It wears",
+  "help": "By itself means headphones while music plays, a party hat on your birthday and at New Year, a red hat in the days before Christmas, and a scarf in winter.",
+  "options": [
+   {
+    "value": "auto",
+    "label": "Whatever fits"
+   },
+   {
+    "value": "none",
+    "label": "Nothing"
+   },
+   {
+    "value": "scarf",
+    "label": "A scarf"
+   },
+   {
+    "value": "bowtie",
+    "label": "A bow tie"
+   },
+   {
+    "value": "glasses",
+    "label": "Glasses"
+   },
+   {
+    "value": "headphones",
+    "label": "Headphones"
+   },
+   {
+    "value": "party",
+    "label": "A party hat"
+   },
+   {
+    "value": "santa",
+    "label": "A red hat"
+   },
+   {
+    "value": "crown",
+    "label": "A crown"
+   },
+   {
+    "value": "flower",
+    "label": "A flower"
+   }
+  ]
+ },
+ {
+  "page": "The bird",
+  "key": "look.spin",
+  "type": "bool",
+  "default": false,
+  "label": "A 3D bird that turns around",
+  "help": "Takes the place of the picture on the bar. The turn was drawn ahead of time, so nothing 3D runs on your computer."
+ },
+ {
+  "page": "The bird",
+  "key": "look.spin_view",
+  "type": "choice",
+  "default": "whole",
+  "label": "Shows",
+  "help": "",
+  "options": [
+   {
+    "value": "whole",
+    "label": "The whole bird"
+   },
+   {
+    "value": "close",
+    "label": "Only the head"
+   }
+  ]
+ },
+ {
+  "page": "The bird",
+  "key": "look.spin_when",
+  "type": "choice",
+  "default": "always",
+  "label": "It turns",
+  "help": "",
+  "options": [
+   {
+    "value": "always",
+    "label": "All the time"
+   },
+   {
+    "value": "sometimes",
+    "label": "Once a minute"
+   },
+   {
+    "value": "pointed",
+    "label": "When I point at it"
+   }
+  ]
+ },
+ {
+  "page": "The bird",
+  "key": "look.spin_seconds",
+  "type": "int",
+  "default": 8,
+  "label": "Seconds for one turn",
+  "help": "",
+  "min": 2,
+  "max": 30,
+  "step": 1
+ },
+ {
+  "page": "The bird",
+  "key": "look.spin_fps",
+  "type": "int",
+  "default": 12,
+  "label": "Pictures per second",
+  "help": "Fewer uses less power.",
+  "min": 4,
+  "max": 30,
+  "step": 2
+ },
+ {
+  "page": "The bird",
+  "key": "look.spin_battery",
+  "type": "bool",
+  "default": false,
+  "label": "Keep turning on battery",
+  "help": ""
  },
  {
   "page": "Colour",
@@ -338,6 +702,188 @@
   "hidden": true
  },
  {
+  "page": "Wallpaper",
+  "key": "wallpaper.shuffle",
+  "type": "bool",
+  "default": false,
+  "label": "Slideshow in a random order",
+  "help": ""
+ },
+ {
+  "page": "Wallpaper",
+  "key": "wallpaper.transition",
+  "type": "choice",
+  "default": "random",
+  "label": "Changing the picture",
+  "help": "",
+  "options": [
+   {
+    "value": "random",
+    "label": "Surprise me"
+   },
+   {
+    "value": "wax",
+    "label": "Wax runs down"
+   },
+   {
+    "value": "circle",
+    "label": "Circle"
+   },
+   {
+    "value": "wave",
+    "label": "Wave"
+   },
+   {
+    "value": "wipe",
+    "label": "Wipe"
+   },
+   {
+    "value": "blinds",
+    "label": "Blinds"
+   },
+   {
+    "value": "tiles",
+    "label": "Tiles"
+   },
+   {
+    "value": "fade",
+    "label": "Fade"
+   },
+   {
+    "value": "none",
+    "label": "At once"
+   }
+  ]
+ },
+ {
+  "page": "Wallpaper",
+  "key": "wallpaper.transition_ms",
+  "type": "int",
+  "default": 1100,
+  "label": "That takes",
+  "help": "Milliseconds.",
+  "min": 200,
+  "max": 4000,
+  "step": 100
+ },
+ {
+  "page": "Wallpaper",
+  "key": "wallpaper.weather",
+  "type": "choice",
+  "default": "none",
+  "label": "Weather",
+  "help": "Falls in front of the picture and behind your windows. The season one uses the date and your latitude. The outside one needs the forecast to be on.",
+  "options": [
+   {
+    "value": "none",
+    "label": "None"
+   },
+   {
+    "value": "season",
+    "label": "Like the season"
+   },
+   {
+    "value": "outside",
+    "label": "Like outside"
+   },
+   {
+    "value": "snow",
+    "label": "Snow"
+   },
+   {
+    "value": "rain",
+    "label": "Rain"
+   },
+   {
+    "value": "leaves",
+    "label": "Leaves"
+   },
+   {
+    "value": "petals",
+    "label": "Petals"
+   },
+   {
+    "value": "fireflies",
+    "label": "Fireflies"
+   },
+   {
+    "value": "stars",
+    "label": "Stars"
+   },
+   {
+    "value": "fireworks",
+    "label": "Fireworks"
+   },
+   {
+    "value": "lanterns",
+    "label": "Lanterns"
+   },
+   {
+    "value": "bubbles",
+    "label": "Bubbles"
+   }
+  ]
+ },
+ {
+  "page": "Wallpaper",
+  "key": "wallpaper.weather_amount",
+  "type": "float",
+  "default": 0.5,
+  "label": "How much weather",
+  "help": "",
+  "min": 0.1,
+  "max": 1.0,
+  "step": 0.1
+ },
+ {
+  "page": "Wallpaper",
+  "key": "wallpaper.weather_battery",
+  "type": "bool",
+  "default": false,
+  "label": "Weather on battery too",
+  "help": ""
+ },
+ {
+  "page": "Wallpaper",
+  "key": "wallpaper.drift",
+  "type": "float",
+  "default": 0.03,
+  "label": "The picture moves with you",
+  "help": "It slides a little when you change workspace. 0 keeps it still.",
+  "min": 0.0,
+  "max": 0.1,
+  "step": 0.01
+ },
+ {
+  "page": "Wallpaper",
+  "key": "wallpaper.dim",
+  "type": "float",
+  "default": 0.0,
+  "label": "Darken the picture",
+  "help": "",
+  "min": 0.0,
+  "max": 0.8,
+  "step": 0.05
+ },
+ {
+  "page": "Wallpaper",
+  "key": "wallpaper.program",
+  "type": "choice",
+  "default": "waxwing",
+  "label": "Drawn by",
+  "help": "awww or swaybg can do it instead, but then there's no weather, and only a simple fade.",
+  "options": [
+   {
+    "value": "waxwing",
+    "label": "Waxwing"
+   },
+   {
+    "value": "other",
+    "label": "awww or swaybg"
+   }
+  ]
+ },
+ {
   "page": "Bar",
   "key": "bar.edge",
   "type": "choice",
@@ -354,6 +900,109 @@
     "label": "Bottom"
    }
   ]
+ },
+ {
+  "page": "Bar",
+  "key": "bar.style",
+  "type": "choice",
+  "default": "plain",
+  "label": "Shape",
+  "help": "",
+  "options": [
+   {
+    "value": "plain",
+    "label": "Plain"
+   },
+   {
+    "value": "islands",
+    "label": "Islands"
+   },
+   {
+    "value": "floating",
+    "label": "Floating"
+   }
+  ]
+ },
+ {
+  "page": "Bar",
+  "key": "bar.drips",
+  "type": "bool",
+  "default": false,
+  "label": "Wax drips down from the bar",
+  "help": "Small drops that hang over your windows."
+ },
+ {
+  "page": "Bar",
+  "key": "bar.drip",
+  "type": "int",
+  "default": 18,
+  "label": "How far the wax drips",
+  "help": "",
+  "min": 6,
+  "max": 36,
+  "step": 1
+ },
+ {
+  "page": "Bar",
+  "key": "bar.wax",
+  "type": "choice",
+  "default": "accent",
+  "label": "The wax is",
+  "help": "",
+  "options": [
+   {
+    "value": "accent",
+    "label": "Your accent colour"
+   },
+   {
+    "value": "bar",
+    "label": "The same as the bar"
+   }
+  ]
+ },
+ {
+  "page": "Bar",
+  "key": "bar.margin",
+  "type": "int",
+  "default": 6,
+  "label": "Space around it",
+  "help": "For islands and floating.",
+  "min": 0,
+  "max": 24,
+  "step": 1
+ },
+ {
+  "page": "Bar",
+  "key": "bar.opacity",
+  "type": "float",
+  "default": 1.0,
+  "label": "Bar opacity",
+  "help": "",
+  "min": 0.0,
+  "max": 1.0,
+  "step": 0.05
+ },
+ {
+  "page": "Bar",
+  "key": "bar.text",
+  "type": "int",
+  "default": 12,
+  "label": "Text size on the bar",
+  "help": "",
+  "min": 9,
+  "max": 20,
+  "step": 1
+ },
+ {
+  "page": "Bar",
+  "key": "bar.spacing",
+  "type": "int",
+  "default": 0,
+  "label": "Extra space between things",
+  "help": "",
+  "min": 0,
+  "max": 20,
+  "step": 1
  },
  {
   "page": "Bar",
@@ -404,6 +1053,9 @@
   "type": "list",
   "default": [
    "media",
+   "weather",
+   "updates",
+   "drives",
    "system",
    "tray",
    "privacy",
@@ -453,6 +1105,10 @@
    {
     "value": "candles",
     "label": "Candles"
+   },
+   {
+    "value": "berries",
+    "label": "Berries"
    },
    {
     "value": "numbers",
@@ -555,6 +1211,14 @@
    {
     "value": "graph",
     "label": "Small graphs"
+   },
+   {
+    "value": "ring",
+    "label": "Rings"
+   },
+   {
+    "value": "jar",
+    "label": "Jars"
    }
   ]
  },
@@ -646,6 +1310,32 @@
   "default": "",
   "label": "Bar format",
   "help": "Leave empty for your language's normal format. Example: ddd d MMM  HH:mm"
+ },
+ {
+  "page": "Date and calendar",
+  "key": "clock.style",
+  "type": "choice",
+  "default": "roll",
+  "label": "Bar clock",
+  "help": "In words says things like \"ten past four\".",
+  "options": [
+   {
+    "value": "roll",
+    "label": "Rolling numbers"
+   },
+   {
+    "value": "plain",
+    "label": "Plain"
+   },
+   {
+    "value": "two",
+    "label": "Two lines"
+   },
+   {
+    "value": "words",
+    "label": "In words"
+   }
+  ]
  },
  {
   "page": "Date and calendar",
@@ -758,15 +1448,250 @@
   "help": "Month and day, like 04-23."
  },
  {
-  "page": "Date and calendar",
+  "page": "Focus and breaks",
   "key": "calendar.focus_minutes",
   "type": "int",
   "default": 25,
-  "label": "Focus timer length",
+  "label": "Focus for",
+  "help": "Minutes. This is how long one candle burns.",
+  "min": 5,
+  "max": 120,
+  "step": 5
+ },
+ {
+  "page": "Focus and breaks",
+  "key": "focus.rest_minutes",
+  "type": "int",
+  "default": 5,
+  "label": "Then rest for",
+  "help": "",
+  "min": 1,
+  "max": 60,
+  "step": 1
+ },
+ {
+  "page": "Focus and breaks",
+  "key": "focus.rounds",
+  "type": "int",
+  "default": 4,
+  "label": "Candles before a long rest",
+  "help": "",
+  "min": 1,
+  "max": 12,
+  "step": 1
+ },
+ {
+  "page": "Focus and breaks",
+  "key": "focus.long_rest_minutes",
+  "type": "int",
+  "default": 15,
+  "label": "The long rest",
   "help": "",
   "min": 5,
   "max": 120,
   "step": 5
+ },
+ {
+  "page": "Focus and breaks",
+  "key": "focus.auto",
+  "type": "bool",
+  "default": true,
+  "label": "Keep going by itself",
+  "help": "The rest starts when a candle is burnt, and the next candle after the rest."
+ },
+ {
+  "page": "Focus and breaks",
+  "key": "focus.quiet",
+  "type": "bool",
+  "default": true,
+  "label": "No notifications while a candle burns",
+  "help": ""
+ },
+ {
+  "page": "Focus and breaks",
+  "key": "breaks.on",
+  "type": "bool",
+  "default": false,
+  "label": "Remind me to look away",
+  "help": "Something far away, for a few seconds. It waits for videos, games and screen sharing."
+ },
+ {
+  "page": "Focus and breaks",
+  "key": "breaks.minutes",
+  "type": "int",
+  "default": 20,
+  "label": "Every",
+  "help": "Minutes of using the computer. Time away doesn't count.",
+  "min": 5,
+  "max": 120,
+  "step": 5
+ },
+ {
+  "page": "Focus and breaks",
+  "key": "breaks.seconds",
+  "type": "int",
+  "default": 20,
+  "label": "For",
+  "help": "Seconds.",
+  "min": 5,
+  "max": 120,
+  "step": 5
+ },
+ {
+  "page": "Focus and breaks",
+  "key": "breaks.stand_minutes",
+  "type": "int",
+  "default": 60,
+  "label": "Stand up every",
+  "help": "Minutes. 0 is never.",
+  "min": 0,
+  "max": 240,
+  "step": 10
+ },
+ {
+  "page": "Focus and breaks",
+  "key": "breaks.stand_seconds",
+  "type": "int",
+  "default": 120,
+  "label": "For",
+  "help": "Seconds.",
+  "min": 30,
+  "max": 900,
+  "step": 30
+ },
+ {
+  "page": "Focus and breaks",
+  "key": "breaks.skip",
+  "type": "bool",
+  "default": true,
+  "label": "I can skip a break",
+  "help": ""
+ },
+ {
+  "page": "To-do list",
+  "key": "todo.file",
+  "type": "text",
+  "default": "~/.local/share/waxwing/todo.txt",
+  "label": "Where it's saved",
+  "help": "A normal todo.txt file, so other apps can use it too."
+ },
+ {
+  "page": "To-do list",
+  "key": "todo.remind",
+  "type": "bool",
+  "default": true,
+  "label": "Remind me when something is due",
+  "help": ""
+ },
+ {
+  "page": "To-do list",
+  "key": "todo.hide_done",
+  "type": "bool",
+  "default": false,
+  "label": "Hide what's done",
+  "help": ""
+ },
+ {
+  "page": "To-do list",
+  "key": "todo.keep_days",
+  "type": "int",
+  "default": 3,
+  "label": "Throw away what's done after",
+  "help": "Days. 0 keeps it.",
+  "min": 0,
+  "max": 90,
+  "step": 1
+ },
+ {
+  "page": "Forecast",
+  "key": "weather.on",
+  "type": "bool",
+  "default": false,
+  "label": "Get the forecast",
+  "help": "Goes online. It asks open-meteo.com about the place you choose, rounded to about a kilometre. Nothing else is sent."
+ },
+ {
+  "page": "Forecast",
+  "key": "weather.place",
+  "type": "text",
+  "default": "",
+  "label": "Place",
+  "help": "",
+  "hidden": true
+ },
+ {
+  "page": "Forecast",
+  "key": "weather.latitude",
+  "type": "float",
+  "default": 0.0,
+  "label": "Latitude",
+  "help": "",
+  "hidden": true,
+  "min": -90,
+  "max": 90,
+  "step": 0.01
+ },
+ {
+  "page": "Forecast",
+  "key": "weather.longitude",
+  "type": "float",
+  "default": 0.0,
+  "label": "Longitude",
+  "help": "",
+  "hidden": true,
+  "min": -180,
+  "max": 180,
+  "step": 0.01
+ },
+ {
+  "page": "Forecast",
+  "key": "weather.units",
+  "type": "choice",
+  "default": "auto",
+  "label": "Units",
+  "help": "",
+  "options": [
+   {
+    "value": "auto",
+    "label": "Same as my language"
+   },
+   {
+    "value": "c",
+    "label": "Celsius, km/h"
+   },
+   {
+    "value": "f",
+    "label": "Fahrenheit, mph"
+   }
+  ]
+ },
+ {
+  "page": "Forecast",
+  "key": "weather.minutes",
+  "type": "int",
+  "default": 30,
+  "label": "Minutes between looks",
+  "help": "",
+  "min": 15,
+  "max": 360,
+  "step": 15
+ },
+ {
+  "page": "Forecast",
+  "key": "weather.rain",
+  "type": "bool",
+  "default": true,
+  "label": "Say when rain or snow is coming",
+  "help": "About an hour before."
+ },
+ {
+  "page": "Automations",
+  "key": "automations",
+  "type": "tables",
+  "default": [],
+  "label": "When this happens, do that",
+  "help": "",
+  "hidden": true
  },
  {
   "page": "Notifications",
@@ -844,6 +1769,47 @@
     "label": "Bottom left"
    }
   ]
+ },
+ {
+  "page": "Notifications",
+  "key": "notifications.width",
+  "type": "int",
+  "default": 360,
+  "label": "Width",
+  "help": "",
+  "min": 260,
+  "max": 640,
+  "step": 10
+ },
+ {
+  "page": "Notifications",
+  "key": "notifications.arrive",
+  "type": "choice",
+  "default": "slide",
+  "label": "They arrive with",
+  "help": "",
+  "options": [
+   {
+    "value": "slide",
+    "label": "A slide"
+   },
+   {
+    "value": "drop",
+    "label": "A drop"
+   },
+   {
+    "value": "pop",
+    "label": "A pop"
+   }
+  ]
+ },
+ {
+  "page": "Notifications",
+  "key": "notifications.timer",
+  "type": "bool",
+  "default": true,
+  "label": "Show the time left",
+  "help": "A thin line along the bottom that gets shorter."
  },
  {
   "page": "Notifications",
@@ -982,6 +1948,74 @@
  },
  {
   "page": "Lock and power",
+  "key": "lock.side",
+  "type": "choice",
+  "default": "left",
+  "label": "Where the clock sits",
+  "help": "",
+  "options": [
+   {
+    "value": "left",
+    "label": "Left"
+   },
+   {
+    "value": "middle",
+    "label": "Middle"
+   },
+   {
+    "value": "right",
+    "label": "Right"
+   }
+  ]
+ },
+ {
+  "page": "Lock and power",
+  "key": "lock.clock_size",
+  "type": "float",
+  "default": 1.0,
+  "label": "Clock size",
+  "help": "",
+  "min": 0.6,
+  "max": 2.0,
+  "step": 0.1
+ },
+ {
+  "page": "Lock and power",
+  "key": "lock.dim",
+  "type": "float",
+  "default": 0.6,
+  "label": "Darken the picture",
+  "help": "",
+  "min": 0.0,
+  "max": 0.95,
+  "step": 0.05
+ },
+ {
+  "page": "Lock and power",
+  "key": "lock.weather",
+  "type": "bool",
+  "default": true,
+  "label": "Show the wallpaper's weather",
+  "help": ""
+ },
+ {
+  "page": "Lock and power",
+  "key": "lock.media",
+  "type": "bool",
+  "default": true,
+  "label": "Show what's playing",
+  "help": ""
+ },
+ {
+  "page": "Lock and power",
+  "key": "lock.message",
+  "type": "text",
+  "default": "",
+  "label": "A line of your own",
+  "help": "Like a phone number, in case you lose the laptop."
+ },
+ {
+  "page": "Lock and power",
   "key": "power.confirm_seconds",
   "type": "int",
   "default": 5,
@@ -990,6 +2024,17 @@
   "min": 0,
   "max": 30,
   "step": 1
+ },
+ {
+  "page": "Lock and power",
+  "key": "battery.tell_full",
+  "type": "int",
+  "default": 0,
+  "label": "Say when the battery reaches",
+  "help": "Percent. Unplugging at 80 is kinder to the battery. 0 is never.",
+  "min": 0,
+  "max": 100,
+  "step": 5
  },
  {
   "page": "Night light",
@@ -1042,9 +2087,38 @@
  },
  {
   "page": "Windows",
+  "key": "windows.border_style",
+  "type": "choice",
+  "default": "two",
+  "label": "Border colour",
+  "help": "",
+  "options": [
+   {
+    "value": "two",
+    "label": "Fades between two"
+   },
+   {
+    "value": "one",
+    "label": "One colour"
+   }
+  ]
+ },
+ {
+  "page": "Windows",
+  "key": "windows.border_angle",
+  "type": "int",
+  "default": 135,
+  "label": "Which way it fades",
+  "help": "In degrees.",
+  "min": 0,
+  "max": 360,
+  "step": 15
+ },
+ {
+  "page": "Windows",
   "key": "windows.radius",
   "type": "int",
-  "default": 8,
+  "default": 12,
   "label": "Corner radius",
   "help": "",
   "min": 0,
@@ -1055,9 +2129,31 @@
   "page": "Windows",
   "key": "windows.shadow",
   "type": "bool",
-  "default": false,
+  "default": true,
   "label": "Shadows",
   "help": ""
+ },
+ {
+  "page": "Windows",
+  "key": "windows.shadow_size",
+  "type": "int",
+  "default": 24,
+  "label": "Shadow size",
+  "help": "",
+  "min": 4,
+  "max": 80,
+  "step": 2
+ },
+ {
+  "page": "Windows",
+  "key": "windows.fade_others",
+  "type": "float",
+  "default": 1.0,
+  "label": "Windows you aren't using",
+  "help": "Lower makes them see-through.",
+  "min": 0.5,
+  "max": 1.0,
+  "step": 0.05
  },
  {
   "page": "Windows",
@@ -1102,10 +2198,90 @@
  },
  {
   "page": "Windows",
+  "key": "windows.center_single",
+  "type": "bool",
+  "default": true,
+  "label": "Centre a window that's alone",
+  "help": ""
+ },
+ {
+  "page": "Windows",
+  "key": "windows.outer_gap",
+  "type": "int",
+  "default": 0,
+  "label": "Extra space at the screen edge",
+  "help": "Below 0 puts windows closer to the edge.",
+  "min": -32,
+  "max": 128,
+  "step": 2
+ },
+ {
+  "page": "Windows",
+  "key": "windows.tabs_side",
+  "type": "choice",
+  "default": "left",
+  "label": "Tabs sit on the",
+  "help": "",
+  "options": [
+   {
+    "value": "left",
+    "label": "Left"
+   },
+   {
+    "value": "right",
+    "label": "Right"
+   },
+   {
+    "value": "top",
+    "label": "Top"
+   },
+   {
+    "value": "bottom",
+    "label": "Bottom"
+   }
+  ]
+ },
+ {
+  "page": "Windows",
+  "key": "windows.overview_zoom",
+  "type": "float",
+  "default": 0.5,
+  "label": "Size in the overview",
+  "help": "",
+  "min": 0.2,
+  "max": 0.75,
+  "step": 0.05
+ },
+ {
+  "page": "Windows",
+  "key": "windows.back_and_forth",
+  "type": "bool",
+  "default": false,
+  "label": "The same workspace shortcut again goes back",
+  "help": ""
+ },
+ {
+  "page": "Windows",
+  "key": "windows.empty_above",
+  "type": "bool",
+  "default": false,
+  "label": "Keep an empty workspace above too",
+  "help": ""
+ },
+ {
+  "page": "Windows",
   "key": "windows.focus_follows_mouse",
   "type": "bool",
   "default": false,
   "label": "Focus follows the pointer",
+  "help": ""
+ },
+ {
+  "page": "Windows",
+  "key": "windows.pointer_follows",
+  "type": "bool",
+  "default": false,
+  "label": "The pointer follows the focus",
   "help": ""
  },
  {
@@ -1123,6 +2299,14 @@
   "default": true,
   "label": "Top left corner opens the overview",
   "help": ""
+ },
+ {
+  "page": "Windows",
+  "key": "windows.video_follows",
+  "type": "bool",
+  "default": true,
+  "label": "Little videos follow you",
+  "help": "Picture-in-picture stays on screen when you switch workspaces."
  },
  {
   "page": "Windows",
@@ -1208,6 +2392,126 @@
   "step": 0.1
  },
  {
+  "page": "Keyboard and touchpad",
+  "key": "input.touchpad_scroll",
+  "type": "choice",
+  "default": "two-finger",
+  "label": "Touchpad scrolling",
+  "help": "",
+  "options": [
+   {
+    "value": "two-finger",
+    "label": "Two fingers"
+   },
+   {
+    "value": "edge",
+    "label": "The edge"
+   },
+   {
+    "value": "on-button-down",
+    "label": "While a button is held"
+   },
+   {
+    "value": "no-scroll",
+    "label": "Off"
+   }
+  ]
+ },
+ {
+  "page": "Keyboard and touchpad",
+  "key": "input.scroll_speed",
+  "type": "float",
+  "default": 1.0,
+  "label": "Touchpad scroll speed",
+  "help": "",
+  "min": 0.2,
+  "max": 3.0,
+  "step": 0.1
+ },
+ {
+  "page": "Keyboard and touchpad",
+  "key": "input.tap_drag",
+  "type": "bool",
+  "default": true,
+  "label": "Tap and hold to drag",
+  "help": ""
+ },
+ {
+  "page": "Keyboard and touchpad",
+  "key": "input.while_typing",
+  "type": "bool",
+  "default": true,
+  "label": "Touchpad off while typing",
+  "help": ""
+ },
+ {
+  "page": "Keyboard and touchpad",
+  "key": "input.with_mouse",
+  "type": "bool",
+  "default": true,
+  "label": "Touchpad on while a mouse is plugged in",
+  "help": ""
+ },
+ {
+  "page": "Keyboard and touchpad",
+  "key": "input.mouse_flat",
+  "type": "bool",
+  "default": false,
+  "label": "No mouse acceleration",
+  "help": "The pointer moves the same however fast you move. Good for games."
+ },
+ {
+  "page": "Keyboard and touchpad",
+  "key": "input.mouse_natural",
+  "type": "bool",
+  "default": false,
+  "label": "Natural scrolling with the mouse",
+  "help": ""
+ },
+ {
+  "page": "Keyboard and touchpad",
+  "key": "input.left_handed",
+  "type": "bool",
+  "default": false,
+  "label": "Swap the mouse buttons",
+  "help": ""
+ },
+ {
+  "page": "Keyboard and touchpad",
+  "key": "input.middle_click",
+  "type": "bool",
+  "default": false,
+  "label": "Left and right together is a middle click",
+  "help": ""
+ },
+ {
+  "page": "Keyboard and touchpad",
+  "key": "input.numlock",
+  "type": "bool",
+  "default": true,
+  "label": "Num Lock on at the start",
+  "help": ""
+ },
+ {
+  "page": "Keyboard and touchpad",
+  "key": "input.hide_typing",
+  "type": "bool",
+  "default": false,
+  "label": "Hide the pointer while typing",
+  "help": ""
+ },
+ {
+  "page": "Keyboard and touchpad",
+  "key": "input.hide_seconds",
+  "type": "int",
+  "default": 0,
+  "label": "Hide the pointer after",
+  "help": "Seconds without moving. 0 is never.",
+  "min": 0,
+  "max": 60,
+  "step": 1
+ },
+ {
   "page": "Launcher",
   "key": "launcher.files",
   "type": "bool",
@@ -1235,6 +2539,43 @@
   "min": 4,
   "max": 20,
   "step": 1
+ },
+ {
+  "page": "Launcher",
+  "key": "launcher.width",
+  "type": "int",
+  "default": 620,
+  "label": "Width",
+  "help": "",
+  "min": 420,
+  "max": 1000,
+  "step": 20
+ },
+ {
+  "page": "Launcher",
+  "key": "launcher.place",
+  "type": "choice",
+  "default": "upper",
+  "label": "Where it opens",
+  "help": "",
+  "options": [
+   {
+    "value": "top",
+    "label": "Top"
+   },
+   {
+    "value": "upper",
+    "label": "A bit above the middle"
+   },
+   {
+    "value": "middle",
+    "label": "Middle"
+   },
+   {
+    "value": "bottom",
+    "label": "Bottom"
+   }
+  ]
  },
  {
   "page": "Launcher",
@@ -1296,6 +2637,251 @@
   "default": true,
   "label": "Remember pictures too",
   "help": ""
+ },
+ {
+  "page": "Capture",
+  "key": "capture.folder",
+  "type": "text",
+  "default": "~/Videos",
+  "label": "Where recordings go",
+  "help": ""
+ },
+ {
+  "page": "Capture",
+  "key": "capture.sound",
+  "type": "bool",
+  "default": false,
+  "label": "Record the sound too",
+  "help": ""
+ },
+ {
+  "page": "Capture",
+  "key": "capture.languages",
+  "type": "text",
+  "default": "eng",
+  "label": "Languages for reading text",
+  "help": "tesseract's names, joined with +, like eng+deu."
+ },
+ {
+  "page": "Pop-ups and sounds",
+  "key": "osd.style",
+  "type": "choice",
+  "default": "candle",
+  "label": "Volume and brightness look like",
+  "help": "",
+  "options": [
+   {
+    "value": "candle",
+    "label": "A candle"
+   },
+   {
+    "value": "line",
+    "label": "A line"
+   },
+   {
+    "value": "number",
+    "label": "A big number"
+   }
+  ]
+ },
+ {
+  "page": "Pop-ups and sounds",
+  "key": "osd.place",
+  "type": "choice",
+  "default": "bottom",
+  "label": "Where they show",
+  "help": "",
+  "options": [
+   {
+    "value": "bottom",
+    "label": "Bottom"
+   },
+   {
+    "value": "top",
+    "label": "Top"
+   },
+   {
+    "value": "left",
+    "label": "Left"
+   },
+   {
+    "value": "right",
+    "label": "Right"
+   },
+   {
+    "value": "middle",
+    "label": "Middle"
+   }
+  ]
+ },
+ {
+  "page": "Pop-ups and sounds",
+  "key": "osd.ms",
+  "type": "int",
+  "default": 1200,
+  "label": "For how long",
+  "help": "Milliseconds.",
+  "min": 400,
+  "max": 5000,
+  "step": 100
+ },
+ {
+  "page": "Pop-ups and sounds",
+  "key": "sounds.on",
+  "type": "bool",
+  "default": false,
+  "label": "Small sounds",
+  "help": "For notifications, screenshots, timers and plugging things in. They were made for Waxwing."
+ },
+ {
+  "page": "Pop-ups and sounds",
+  "key": "sounds.volume",
+  "type": "float",
+  "default": 0.5,
+  "label": "How loud",
+  "help": "",
+  "min": 0.1,
+  "max": 1.0,
+  "step": 0.1
+ },
+ {
+  "page": "Pop-ups and sounds",
+  "key": "sounds.notifications",
+  "type": "bool",
+  "default": true,
+  "label": "Notifications",
+  "help": ""
+ },
+ {
+  "page": "Pop-ups and sounds",
+  "key": "sounds.volume_keys",
+  "type": "bool",
+  "default": false,
+  "label": "The volume keys",
+  "help": ""
+ },
+ {
+  "page": "Pop-ups and sounds",
+  "key": "sounds.power",
+  "type": "bool",
+  "default": true,
+  "label": "Plugging in and unplugging",
+  "help": ""
+ },
+ {
+  "page": "Dancing bars",
+  "key": "music.style",
+  "type": "choice",
+  "default": "bars",
+  "label": "They look like",
+  "help": "",
+  "options": [
+   {
+    "value": "bars",
+    "label": "Bars"
+   },
+   {
+    "value": "mirror",
+    "label": "Bars both ways"
+   },
+   {
+    "value": "dots",
+    "label": "Dots"
+   },
+   {
+    "value": "wave",
+    "label": "A wave"
+   },
+   {
+    "value": "candles",
+    "label": "Candles"
+   }
+  ]
+ },
+ {
+  "page": "Dancing bars",
+  "key": "music.bars",
+  "type": "int",
+  "default": 14,
+  "label": "How many on the bar",
+  "help": "",
+  "min": 4,
+  "max": 40,
+  "step": 2
+ },
+ {
+  "page": "Dancing bars",
+  "key": "music.desktop_bars",
+  "type": "int",
+  "default": 32,
+  "label": "How many on the desktop",
+  "help": "",
+  "min": 8,
+  "max": 80,
+  "step": 4
+ },
+ {
+  "page": "Dancing bars",
+  "key": "music.gain",
+  "type": "float",
+  "default": 1.0,
+  "label": "How wild",
+  "help": "",
+  "min": 0.4,
+  "max": 2.5,
+  "step": 0.1
+ },
+ {
+  "page": "Dancing bars",
+  "key": "music.battery",
+  "type": "bool",
+  "default": false,
+  "label": "On battery too",
+  "help": ""
+ },
+ {
+  "page": "Extras",
+  "key": "updates.check",
+  "type": "bool",
+  "default": false,
+  "label": "Look for updates",
+  "help": "Goes online. It only tells you, and never installs anything by itself."
+ },
+ {
+  "page": "Extras",
+  "key": "updates.hours",
+  "type": "int",
+  "default": 6,
+  "label": "Hours between looks",
+  "help": "",
+  "min": 1,
+  "max": 168,
+  "step": 1
+ },
+ {
+  "page": "Extras",
+  "key": "screentime.on",
+  "type": "bool",
+  "default": false,
+  "label": "Count screen time",
+  "help": "How long you use each app. Stays on this computer, and gets deleted after 60 days."
+ },
+ {
+  "page": "Extras",
+  "key": "drives.tell",
+  "type": "bool",
+  "default": true,
+  "label": "Say when a drive is plugged in",
+  "help": ""
+ },
+ {
+  "page": "Extras",
+  "key": "desktop.widgets",
+  "type": "tables",
+  "default": [],
+  "label": "Things on the desktop",
+  "help": "",
+  "hidden": true
  },
  {
   "page": "Advanced",

@@ -17,12 +17,17 @@ Item {
 
     // ---- Coming and going
     opacity: 0
-    property real shift: toRight ? 24 : -24
+    readonly property string how: Config.v["notifications.arrive"] ?? "slide"
+    property real shift: how !== "slide" ? 0 : (toRight ? 1 : -1) * (Theme.playful ? 90 : 24)
+    property real fall: how === "drop" ? -70 : 0
+    property real size: how === "pop" ? 0.6 : 1
     Component.onCompleted: arrive.start()
     ParallelAnimation {
         id: arrive
         NumberAnimation { target: card; property: "opacity"; to: 1; duration: Theme.open; easing.type: Easing.OutCubic }
-        NumberAnimation { target: card; property: "shift"; to: 0; duration: Theme.open; easing.type: Easing.OutCubic }
+        NumberAnimation { target: card; property: "shift"; to: 0; duration: Theme.ms(380); easing.type: Theme.curve; easing.overshoot: 1.2 }
+        NumberAnimation { target: card; property: "fall"; to: 0; duration: Theme.ms(520); easing.type: Theme.playful ? Easing.OutBounce : Easing.OutCubic }
+        NumberAnimation { target: card; property: "size"; to: 1; duration: Theme.ms(340); easing.type: Theme.curve; easing.overshoot: 2.4 }
     }
     property var afterwards: null
     ParallelAnimation {
@@ -57,16 +62,37 @@ Item {
         width: parent.width
         height: parent.height
         x: card.shift + (drag.active ? drag.translation.x : 0)
+        y: card.fall
+        scale: card.size
+        // It tips over a bit while you drag it away.
+        rotation: Theme.playful ? x / 26 : 0
         opacity: 1 - Math.min(0.8, Math.abs(drag.active ? drag.translation.x : 0) / width)
 
         Shadow { size: 12 }
         Rectangle {
             anchors.fill: parent
             radius: Theme.radiusPanel
-            color: Theme.ground
+            color: Theme.plate
             // It's small and can land on a window of the same colour.
             border.width: 1
             border.color: Theme.line
+        }
+        // How long it's still here for.
+        Rectangle {
+            id: timeLeft
+            visible: (Config.v["notifications.timer"] ?? true) && clock.running && !Theme.still
+            anchors { bottom: parent.bottom; bottomMargin: 1 }
+            x: Theme.radiusPanel
+            height: 2
+            radius: 1
+            color: Theme.lively > 0 ? Theme.tip : Theme.inkSoft
+            opacity: 0.8
+            NumberAnimation on width {
+                running: timeLeft.visible
+                from: moving.width - Theme.radiusPanel * 2
+                to: 0
+                duration: clock.interval
+            }
         }
         // Marks the ones that can't wait.
         Rectangle {
@@ -177,6 +203,7 @@ Item {
     Menu {
         id: menu
         items: [
+            { text: qsTr("Show it again in 30 min"), icon: "alarm", run: () => NotificationStore.snoozeEntry(card.entry, 30) },
             { text: qsTr("Send %1 straight to history").arg(card.entry.app), icon: "bell-off", run: () => {
                 NotificationStore.setListed("notifications.quiet", card.entry, true);
                 card.dismiss();

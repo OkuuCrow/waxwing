@@ -19,9 +19,10 @@ Rectangle {
     implicitWidth: 200
     implicitHeight: Theme.control
     radius: Theme.radiusField
-    color: Theme.dark ? Qt.darker(Theme.ground, 1.18) : Qt.lighter(Theme.ground, 1.04)
+    color: Theme.dark ? Theme.blend(Theme.plate, Qt.rgba(0, 0, 0, 1), 0.28) : Qt.lighter(Theme.ground, 1.04)
     border.width: 1
-    border.color: input.activeFocus ? Theme.inkSoft : Theme.line
+    border.color: input.activeFocus ? (Theme.lively > 0 ? Theme.tip : Theme.inkSoft) : Theme.line
+    Behavior on border.color { ColorAnimation { duration: Theme.quick } }
 
     function focusNow() {
         input.forceActiveFocus();

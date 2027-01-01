@@ -13,6 +13,7 @@ Column {
     property var history: []
     property string note: ""
     property bool warn: false
+    property int hue: 1
     property bool quiet: false       // no graph, for things that are asleep
     default property alias extra: more.data
     spacing: 6
@@ -51,7 +52,7 @@ Column {
         count: 120
         values: meter.history
         filled: true
-        color: meter.warn ? Theme.warn : Theme.inkSoft
+        color: meter.warn ? Theme.warn : Theme.hue(meter.hue)
     }
     Column {
         id: more

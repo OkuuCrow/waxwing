@@ -29,7 +29,13 @@ PopupWindow {
     Rectangle {
         anchors.fill: parent
         radius: Theme.radiusButton + 2
-        color: Theme.ground
+        color: Theme.plate
+        // Unfolds from the top.
+        transformOrigin: Item.Top
+        scale: menu.visible || Theme.still ? 1 : 0.85
+        opacity: menu.visible ? 1 : 0
+        Behavior on scale { NumberAnimation { duration: Theme.quick; easing.type: Theme.curve; easing.overshoot: 1.6 } }
+        Behavior on opacity { NumberAnimation { duration: Theme.ms(80) } }
         border.width: 1
         border.color: Theme.line
         Column {

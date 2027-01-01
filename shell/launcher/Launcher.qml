@@ -84,8 +84,10 @@ PanelWindow {
     function begin() {
         box.text = "";
         dragging = false;
-        if (mode === "all")
+        if (mode === "all") {
             found.start();
+            Qt.callLater(() => list.enter());
+        }
         box.forceActiveFocus();
     }
 
@@ -140,22 +142,32 @@ PanelWindow {
 
     Item {
         id: sheet
-        readonly property int restingY: window.peeking ? Theme.barHeight + Theme.s3 : Math.max(Theme.barHeight + Theme.s4, Math.round(window.height * 0.17))
-        width: Math.min(Math.round((window.slim ? 340 : 620) * Theme.scale), window.width - Theme.s4 * 2)
+        readonly property int restingY: window.peeking ? Theme.barHeight + Theme.barGap + Theme.s3 : Math.round(place === "bottom" ? window.height - height - Theme.barHeight - Theme.barGap - Theme.s4
+            : Math.max(Theme.barHeight + Theme.barGap + Theme.s4, place === "top" ? 0 : place === "middle" ? (window.height - most) / 2 : window.height * 0.17))
+        // As tall as it gets, so the box stays put while the list changes.
+        readonly property int most: Theme.textHeading * 2.8 + (Config.v["launcher.max_results"] ?? 9) * (Theme.control + Theme.s2)
+        width: Math.min(Math.round((window.slim ? 340 : Config.v["launcher.width"] ?? 620) * Theme.scale), window.width - Theme.s4 * 2)
+        readonly property string place: Config.v["launcher.place"] ?? "upper"
         height: column.height
         x: Math.round((window.width - width) / 2)
-        // Slides down a little as it appears.
-        y: restingY - Math.round((1 - opacity) * Theme.s2)
-        opacity: window.open || window.peeking ? 1 : 0
-        Behavior on opacity {
-            NumberAnimation { duration: window.open || window.peeking ? Theme.open : Theme.close; easing.type: Easing.OutCubic }
-        }
+        // Jumps up from a bit smaller as it appears.
+        readonly property bool up: window.open || window.peeking
+        y: restingY - Math.round((1 - part) * (place === "bottom" ? -26 : 26))
+        property real part: up ? 1 : 0
+        Behavior on part { NumberAnimation { duration: sheet.up ? Theme.open : Theme.close; easing.type: sheet.up ? Theme.curve : Easing.InCubic; easing.overshoot: 1.7 } }
+        scale: Theme.playful ? 0.93 + part * 0.07 : 1
+        opacity: up ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: sheet.up ? Theme.quick : Theme.close } }
+        // The box follows the list as it gets longer or shorter.
+        Behavior on height { enabled: sheet.up && sheet.opacity === 1; NumberAnimation { duration: Theme.quick; easing.type: Easing.OutCubic } }
 
-        Shadow {}
+        Shadow { visible: Config.v["look.shadow"] ?? true }
         Rectangle {
             anchors.fill: parent
             radius: Theme.radiusPanel
-            color: Qt.alpha(Theme.ground, Config.v["look.panel_opacity"] ?? 1)
+            border.width: Config.v["look.outline"] ? 1 : 0
+            border.color: Theme.line
+            color: Qt.alpha(Theme.plate, Config.v["look.panel_opacity"] ?? 1)
             MouseArea { anchors.fill: parent }   // so clicks in here don't close it
         }
 
@@ -172,7 +184,7 @@ PanelWindow {
                     x: Theme.s3 + 2
                     anchors.verticalCenter: parent.verticalCenter
                     name: found.actionsOf ? "chevron-right" : window.mode === "clipboard" ? "clipboard" : window.mode === "emoji" ? "emoji" : "search"
-                    color: Theme.inkSoft
+                    color: Theme.lively === 0 ? Theme.inkSoft : Theme.tip
                 }
                 TextInput {
                     id: box
@@ -243,6 +255,7 @@ PanelWindow {
                     y: Theme.s2
                     width: parent.width - Theme.s2 * 2
                     ResultList {
+                        id: list
                         width: parent.width
                         height: implicitHeight
                         finder: found

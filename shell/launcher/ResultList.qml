@@ -20,7 +20,29 @@ ListView {
     clip: true
     boundsBehavior: Flickable.StopAtBounds
     interactive: contentHeight > height
+    // ListView moves its own currentIndex around when the results change, so
+    // we don't use it. finder.current is always right.
     currentIndex: -1
+    // One plate slides to whatever is chosen.
+    Rectangle {
+        parent: list.contentItem
+        z: -1
+        visible: list.finder.current >= 0 && list.finder.current < list.finder.rows.length
+        width: list.width
+        height: list.rowHeight
+        y: list.finder.current * list.rowHeight
+        radius: Theme.radiusButton
+        color: Theme.lively === 0 ? Theme.raised : Theme.lit
+        Behavior on y { NumberAnimation { duration: Theme.quick; easing.type: Easing.OutCubic } }
+    }
+
+    // The lines come in one after the other when the launcher opens.
+    function enter() {
+        if (!Theme.playful)
+            return;
+        for (let i = 0; i < shown; i++)
+            itemAtIndex(i)?.enter(i);
+    }
 
     Connections {
         target: list.finder

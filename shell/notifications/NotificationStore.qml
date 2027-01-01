@@ -233,9 +233,53 @@ Singleton {
                 store.timerDone(data);
             else if (name === "error")
                 store.notice(data?.text ?? "", "", { symbol: "warning" });
+            else if (name === "copied")
+                store.copied(data.text);
+            else if (name === "recorded")
+                store.notice(qsTr("Recording saved."), data.path.split("/").pop(), { symbol: "record", buttons: [
+                    { text: qsTr("Watch"), run: () => Daemon.ask("open", { path: data.path }) },
+                    { text: qsTr("Show in folder"), run: () => Apps.showFile(data.path) }
+                ] });
+            else if (name === "game")
+                store.notice(data.on ? qsTr("Game mode is on.") : qsTr("Game mode is off."), data.changes.join("\n"), { symbol: "game" });
+            else if (name === "todo_due")
+                store.notice(data.text, qsTr("It's time for this."), { symbol: "todo", stays: true, always: false, app: qsTr("To-do list"), buttons: [{ text: qsTr("Done"), run: () => store.finishTodo(data.text) }] });
+            else if (name === "todo_added")
+                store.notice(qsTr("On the list: %1").arg(data.text), data.due ? new Date(data.due + "T12:00").toLocaleDateString(Qt.locale(), Locale.LongFormat) + (data.at ? ", " + Format.time(new Date(data.due + "T" + data.at)) : "") : "", { symbol: "todo" });
+            else if (name === "rain")
+                store.notice(data.snow ? qsTr("Snow is coming.") : qsTr("Rain is coming."), qsTr("In about an hour. The chance is %1%.").arg(data.chance), { symbol: data.snow ? "snow" : "rain", always: false });
+            else if (name === "battery_full")
+                store.notice(qsTr("The battery is at %1%.").arg(data.percent), qsTr("You can unplug it now."), { symbol: "battery" });
+            else if (name === "say")
+                store.notice(data.text, "", { symbol: "auto", stays: true });
             else if (name === "outputs_reverted")
                 store.notice(qsTr("The screens are back to how they were."), qsTr("Nobody said to keep the change."), { symbol: "monitor" });
         }
+    }
+
+    function finishTodo(text) {
+        const item = Daemon.todo.find(one => one.text === text && !one.done);
+        if (item)
+            Daemon.ask("todo.done", { place: item.place, text: item.text });
+    }
+
+    function copied(text) {
+        const link = /^https?:\/\/\S+$/.test(text);
+        const short = text.length > 160 ? text.slice(0, 160) + "…" : text;
+        notice(qsTr("Copied."), short, { symbol: "copy", buttons: link ? [{ text: qsTr("Open"), run: () => Daemon.ask("open", { path: text }) }] : [] });
+    }
+
+    // ---- Drives. Only says something about new ones.
+    property var knownDrives: null
+    readonly property var drives: Daemon.drives
+    onDrivesChanged: {
+        const names = drives.map(drive => drive.device);
+        if (knownDrives !== null && (Config.v["drives.tell"] ?? true)) {
+            for (const drive of drives.filter(one => !knownDrives.includes(one.device)))
+                notice(drive.name, qsTr("Plugged in."), { symbol: "usb", always: false, buttons: [{ text: qsTr("Open"), run: () => Daemon.ask("drives.open", { device: drive.device }) }] });
+        }
+        if (Daemon.ready)
+            knownDrives = names;
     }
 
     function remind(event) {
@@ -253,9 +297,14 @@ Singleton {
         remember({ key: entry.key, kind: "reminder", nid: 0, app: entry.app, appId: entry.appId, icon: "", image: "", symbol: "calendar", title: entry.title, body: entry.body, time: entry.time, critical: false, seen: false });
     }
 
-    property var snoozed: []        // [{ event, at }]
+    property var snoozed: []        // [{ event, at }] or [{ entry, at }]
     function snooze(event) {
         snoozed = snoozed.concat([{ event: event, at: now() + 5 * 60 }]);
+    }
+    // Takes a popup away and shows it again later.
+    function snoozeEntry(entry, minutes) {
+        popups = popups.filter(one => one.key !== entry.key);
+        snoozed = snoozed.concat([{ entry: entry, at: now() + minutes * 60 }]);
     }
     Timer {
         interval: 5000
@@ -264,12 +313,25 @@ Singleton {
         onTriggered: {
             const due = store.snoozed.filter(one => one.at <= store.now());
             store.snoozed = store.snoozed.filter(one => one.at > store.now());
-            due.forEach(one => store.remind(one.event));
+            due.forEach(one => one.entry ? store.offer(one.entry) : store.remind(one.event));
         }
     }
 
+    function goOn(timer) {
+        Daemon.ask("focus.next", { kind: timer.kind, round: timer.round });
+    }
+
     function timerDone(timer) {
+        Sounds.play("bell");
         const focus = timer.kind === "focus";
+        // Focus candles go on by themselves, so they only need a short note.
+        if (timer.round !== undefined) {
+            const auto = Config.v["focus.auto"] ?? true;
+            notice(focus ? qsTr("The candle is burnt. Time to rest.") : qsTr("Rest is over."), focus ? qsTr("That was candle %1 of %2.").arg(timer.round).arg(timer.rounds) : auto ? qsTr("The next candle is burning.") : "", {
+                kind: "timer", symbol: "candle", stays: !auto, buttons: auto ? [] : [{ text: focus ? qsTr("Rest") : qsTr("Next candle"), run: () => store.goOn(timer) }]
+            });
+            return;
+        }
         const start = (kind, seconds, label) => () => Daemon.ask("timer.start", { kind: kind, seconds: seconds, label: label });
         const buttons = [{ text: qsTr("Start again"), run: start(timer.kind, timer.length, timer.label ?? "") }];
         if (focus)
@@ -345,6 +407,8 @@ Singleton {
         id: save
         interval: 800
         onTriggered: file.setText(JSON.stringify({
+            // The lock screen shows this number.
+            unseen: store.history.filter(one => !one.seen).length,
             history: store.history.map(one => Object.assign({}, one, { image: one.image.startsWith("image://qsimage") ? "" : one.image }))
         }))
     }

@@ -107,6 +107,8 @@ impl Distro {
             ("fedora", "quickshell") if !self.is_atomic => {
                 Some("sudo dnf copr enable errornointernet/quickshell && sudo dnf install quickshell".to_string())
             }
+            ("arch", "wvkbd") => Some("build wvkbd from the AUR".to_string()),
+            ("gentoo", "wvkbd") => guide("https://git.sr.ht/~proycon/wvkbd"),
             ("gentoo", "niri") => guru("gui-wm/niri"),
             ("gentoo", "quickshell") => guru("gui-apps/quickshell"),
             ("gentoo", "xwayland-satellite") => guru("gui-apps/xwayland-satellite"),
@@ -149,6 +151,16 @@ fn package<'a>(family: &str, thing: &'a str) -> &'a str {
         ("debian", "NetworkManager") => "network-manager",
         ("debian", "font") => "fonts-atkinson-hyperlegible-next",
 
+        ("debian", "tesseract") => "tesseract-ocr",
+        ("debian", "zbar") => "zbar-tools",
+        ("opensuse", "tesseract") => "tesseract-ocr tesseract-ocr-traineddata-english",
+        ("void", "tesseract") => "tesseract-ocr tesseract-ocr-eng",
+        ("alpine", "tesseract") => "tesseract-ocr tesseract-ocr-data-eng",
+        ("fedora", "ffmpeg") => "ffmpeg-free",
+        ("fedora", "kdeconnect") => "kde-connect",
+        ("opensuse", "kdeconnect") => "kdeconnect-kde",
+        ("arch", "tesseract") => "tesseract tesseract-data-eng",
+
         ("fedora", "pipewire") => "pipewire pipewire-pulseaudio wireplumber",
         ("opensuse", "pipewire") => "pipewire pipewire-pulseaudio wireplumber",
         ("fedora", "font") => "atkinson-hyperlegible-next-fonts",
@@ -174,6 +186,14 @@ fn package<'a>(family: &str, thing: &'a str) -> &'a str {
         ("gentoo", "qt6ct") => "gui-apps/qt6ct",
         ("gentoo", "gammastep") => "x11-misc/gammastep",
         ("gentoo", "ddcutil") => "app-misc/ddcutil",
+        ("gentoo", "slurp") => "gui-apps/slurp",
+        ("gentoo", "grim") => "gui-apps/grim",
+        ("gentoo", "wf-recorder") => "gui-apps/wf-recorder",
+        ("gentoo", "ffmpeg") => "media-video/ffmpeg",
+        ("gentoo", "tesseract") => "app-text/tesseract",
+        ("gentoo", "zbar") => "media-gfx/zbar",
+        ("gentoo", "udisks2") => "sys-fs/udisks",
+        ("gentoo", "kdeconnect") => "kde-misc/kdeconnect",
 
         // On NixOS these are settings, not packages.
         ("nixos", "niri") => "programs.niri.enable = true;",
@@ -194,6 +214,16 @@ fn package<'a>(family: &str, thing: &'a str) -> &'a str {
         ("nixos", "wl-clipboard") => "environment.systemPackages = [ pkgs.wl-clipboard ];",
         ("nixos", "brightnessctl") => "environment.systemPackages = [ pkgs.brightnessctl ];",
         ("nixos", "gammastep") => "environment.systemPackages = [ pkgs.gammastep ];",
+
+        ("nixos", "udisks2") => "services.udisks2.enable = true;",
+        ("nixos", "kdeconnect") => "programs.kdeconnect.enable = true;",
+        ("nixos", "slurp") => "environment.systemPackages = [ pkgs.slurp ];",
+        ("nixos", "grim") => "environment.systemPackages = [ pkgs.grim ];",
+        ("nixos", "wf-recorder") => "environment.systemPackages = [ pkgs.wf-recorder ];",
+        ("nixos", "ffmpeg") => "environment.systemPackages = [ pkgs.ffmpeg ];",
+        ("nixos", "tesseract") => "environment.systemPackages = [ pkgs.tesseract ];",
+        ("nixos", "zbar") => "environment.systemPackages = [ pkgs.zbar ];",
+        ("nixos", "wvkbd") => "environment.systemPackages = [ pkgs.wvkbd ];",
 
         (_, "portal-gtk") => "xdg-desktop-portal-gtk",
         (_, "portal-gnome") => "xdg-desktop-portal-gnome",

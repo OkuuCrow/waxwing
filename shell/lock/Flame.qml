@@ -1,5 +1,5 @@
-// A small candle. When the screen locks its flame goes out, with one wisp
-// of smoke. It takes half a second, happens once, and then nothing moves.
+// A small candle that's out. If flames may move, you see it go out with one
+// wisp of smoke, and each letter you type makes a spark on the wick.
 
 import QtQuick
 import QtQuick.Shapes
@@ -8,9 +8,18 @@ import qs.tokens
 Item {
     id: candle
     property bool blowOut: false
-    readonly property bool still: Theme.motion === "off"
-    width: 14
-    height: 60
+    property int typed: 0
+    property int before: 0
+    onTypedChanged: {
+        if (typed > before && blowOut && !still) {
+            spark.side = Math.random() * 2 - 1;
+            fly.restart();
+        }
+        before = typed;
+    }
+    readonly property bool still: !Theme.flicker
+    width: 22
+    height: 86
 
     onBlowOutChanged: if (blowOut && !still) goingOut.start()
     Component.onCompleted: if (blowOut && !still) goingOut.start()
@@ -18,10 +27,14 @@ Item {
     Rectangle {
         id: stick
         anchors.bottom: parent.bottom
-        width: 14
-        height: 24
-        radius: 4
-        color: Theme.inkSoft
+        width: 22
+        height: 42
+        radius: 6
+        color: Theme.wax
+        // Wax that ran down
+        Rectangle { x: -3; y: 3; width: 8; height: 22; radius: 4; color: parent.color }
+        Rectangle { x: 16; y: 5; width: 8; height: 13; radius: 4; color: parent.color }
+        Rectangle { anchors.horizontalCenter: parent.horizontalCenter; y: -4; width: 2; height: 5; color: Theme.inkSoft }
     }
     // The same flame as on the bar, twice as big.
     Image {
@@ -29,16 +42,32 @@ Item {
         visible: !candle.still
         anchors.bottom: stick.top
         anchors.bottomMargin: 2
-        width: 14
-        height: 16
+        width: 22
+        height: 25
+        anchors.horizontalCenter: stick.horizontalCenter
         transformOrigin: Item.Bottom
         sourceSize: Qt.size(width * Screen.devicePixelRatio, height * Screen.devicePixelRatio)
         source: "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 16"><path fill="#' + Theme.tip.toString().slice(-6)
             + '" d="M3 .8C1.4 1 1.3 4 1.2 7.500 1 12.500 3.500 15.300 7 15.300 10.800 15.300 13 12.700 12.900 9.300 12.800 5.500 7 .300 3 .800Z"/></svg>')
     }
+    Rectangle {
+        id: spark
+        property real side: 0
+        property real part: 1
+        visible: part < 1
+        width: 6 - part * 3
+        height: width
+        radius: width / 2
+        color: part < 0.4 ? Theme.tail : Theme.tip
+        opacity: 1 - part * part
+        x: stick.width / 2 - width / 2 + side * part * 16
+        y: stick.y - 5 - Math.sin(part * 2.2) * 18
+        NumberAnimation { id: fly; target: spark; property: "part"; from: 0; to: 1; duration: Theme.ms(420); easing.type: Easing.OutQuad }
+    }
     Shape {
         id: smoke
         opacity: 0
+        x: stick.width / 2 - 7
         width: 14
         height: 30
         y: stick.y - height

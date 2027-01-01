@@ -1,0 +1,24 @@
+// niri for the login screen. It only shows the login screen and has no
+// shortcuts, so nobody can start a program from here.
+input {
+    keyboard {
+        numlock
+    }
+    touchpad {
+        tap
+    }
+}
+hotkey-overlay {
+    skip-at-startup
+}
+cursor {
+    xcursor-theme "Waxwing"
+    hide-when-typing
+}
+environment {
+    XDG_CURRENT_DESKTOP "niri"
+}
+binds {
+}
+// When the login screen closes, close niri too, so greetd can go on.
+spawn-at-startup "sh" "-c" "waxwing-greeter show; niri msg action quit --skip-confirmation"

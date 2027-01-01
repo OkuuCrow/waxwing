@@ -48,6 +48,7 @@ BarButton {
             model: button.all.length
             Reading {
                 required property int index
+                hue: index + 1
                 info: button.all[index] ?? ({})
                 height: parent.height
             }

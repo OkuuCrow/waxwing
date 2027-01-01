@@ -6,8 +6,10 @@ use crate::clipboard::Clipboard;
 use crate::hub::Hub;
 use crate::niri::{self, World};
 use crate::settings::Settings;
+use crate::screentime::Counter;
 use crate::wallpaper::{self, Wallpaper};
-use crate::{kdl, palette, sun, templates, util};
+use crate::windows::Memory;
+use crate::{breaks, capture, desktop, effects, focus, forecast, gamemode, kdl, palette, power, sun, templates, todo, util};
 use chrono::{Datelike, Local, NaiveTime, Offset, Timelike};
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
@@ -41,13 +43,24 @@ pub struct App {
     caffeine: Mutex<Option<Child>>,
     nightlight: Mutex<Option<Child>>,
     pub timer: Mutex<Option<Value>>,
-    /// The old monitor file while we wait for "keep these settings".
     /// The monitor setup being tried out right now, if there is one.
     trial: Mutex<Option<Trial>>,
     locked: Mutex<bool>,
     lock_changed: Condvar,
-    look_before: Mutex<Option<BTreeMap<String, Value>>>,
+    /// The settings from before each look, newest last.
+    look_before: Mutex<Vec<BTreeMap<String, Value>>>,
     last_dark: Mutex<Option<bool>>,
+    last_hour: AtomicUsize,
+    pub windows: Mutex<Memory>,
+    pub recording: Mutex<Option<capture::Recording>>,
+    pub screentime: Mutex<Counter>,
+    keyboard: Mutex<Option<Child>>,
+    /// Helpers that should close when we do.
+    helpers: Mutex<Vec<Child>>,
+    last_battery: Mutex<Option<(u32, bool)>>,
+    pub breaks: Mutex<breaks::Breaks>,
+    /// Somebody changed the place, so don't wait for the next look.
+    pub weather_wanted: AtomicBool,
 }
 
 impl App {
@@ -72,8 +85,17 @@ impl App {
             trial: Mutex::new(None),
             locked: Mutex::new(false),
             lock_changed: Condvar::new(),
-            look_before: Mutex::new(None),
+            look_before: Mutex::new(Vec::new()),
             last_dark: Mutex::new(None),
+            last_hour: AtomicUsize::new(kdl::hour()),
+            windows: Mutex::new(Memory::default()),
+            recording: Mutex::new(None),
+            screentime: Mutex::new(Counter::default()),
+            keyboard: Mutex::new(None),
+            helpers: Mutex::new(Vec::new()),
+            last_battery: Mutex::new(None),
+            breaks: Mutex::new(breaks::Breaks::default()),
+            weather_wanted: AtomicBool::new(true),
         }
     }
 
@@ -91,7 +113,19 @@ impl App {
         self.hub.publish("nightlight", json!(false));
         self.hub.publish("timer", Value::Null);
         self.hub.publish("scratchpad", json!([]));
+        self.hub.publish("sticky", json!([]));
+        self.hub.publish("recording", Value::Null);
+        self.hub.publish("updates", Value::Null);
+        self.hub.publish("drives", json!([]));
+        self.hub.publish("hotspot", Value::Null);
+        self.hub.publish("keyboard", json!(false));
+        self.hub.publish("game_mode", json!(gamemode::is_on()));
+        self.hub.publish("picked", json!(capture::picked_colours()));
         self.hub.publish("brightness", brightness());
+        self.hub.publish("weather", Value::Null);
+        self.hub.publish("automations", json!([]));
+        todo::publish(self);
+        focus::publish(self);
         self.publish_settings();
         self.publish_clipboard();
         self.hub.publish("niri", self.world.lock().unwrap().to_json());
@@ -138,22 +172,31 @@ impl App {
         if changed("clipboard.on") {
             self.watch_clipboard();
         }
+        if changed("todo.") {
+            todo::publish(self);
+        }
+        if changed("weather.") && !changed("weather.units") {
+            // Going online can take a while.
+            self.weather_wanted.store(true, Ordering::Relaxed);
+        }
         if changed("calendar.") {
             self.hub.event("calendar_changed", Value::Null);
         }
         if changed("look.icon_theme") || changed("look.cursor") {
-            self.desktop_theme();
+            self.tell_apps_theme();
         }
     }
 
-    fn desktop_theme(&self) {
-        let settings = self.settings.lock().unwrap();
-        for (ours, theirs) in [("look.icon_theme", "icon-theme"), ("look.cursor_theme", "cursor-theme")] {
-            let name = settings.text(ours);
-            if !name.is_empty() {
-                util::start("gsettings", &["set", "org.gnome.desktop.interface", theirs, &name]);
-            }
-        }
+    /// Tells other programs about the cursor and the icons. niri shows our
+    /// cursor, but some apps (GTK 3, like Firefox) draw their own.
+    pub fn tell_apps_theme(&self) {
+        let (cursor, size, icons) = {
+            let settings = self.settings.lock().unwrap();
+            (settings.text("look.cursor_theme"), settings.number("look.cursor_size"), settings.text("look.icon_theme"))
+        };
+        desktop::tell("cursor-size", if cursor.is_empty() { None } else { Some(size.to_string()) });
+        desktop::tell("cursor-theme", Some(cursor).filter(|name| !name.is_empty()));
+        desktop::tell("icon-theme", Some(icons).filter(|name| !name.is_empty()));
     }
 
     pub fn change_setting(&self, key: &str, value: &Value) -> Result<(), String> {
@@ -161,6 +204,17 @@ impl App {
         self.settings.lock().unwrap().set(key, value)?;
         self.settings_changed(&before);
         Ok(())
+    }
+
+    /// Sets it back to an old value. If that's the normal one, it's taken out
+    /// of the file.
+    pub fn put_back(&self, key: &str, old: &Value) {
+        let before = self.settings.lock().unwrap().all();
+        let result = self.settings.lock().unwrap().change(key, old);
+        match result {
+            Ok(()) => self.settings_changed(&before),
+            Err(problem) => util::log(&problem),
+        }
     }
 
     pub fn reset_setting(&self, key: &str) -> Result<(), String> {
@@ -194,11 +248,11 @@ impl App {
         if !connected.is_empty() && self.trial.lock().unwrap().is_none() {
             files.push(("outputs.kdl", kdl::outputs(&settings, &connected)));
         }
-        drop(settings);
         let colours = self.hub.get("palette");
         if !colours.is_null() {
-            files.push(("palette.kdl", kdl::palette(&colours)));
+            files.push(("palette.kdl", kdl::palette(&settings, &colours)));
         }
+        drop(settings);
         kdl::save(&files)
     }
 
@@ -291,7 +345,8 @@ impl App {
         };
         self.hub.publish("palette", colours.clone());
         if enabled.iter().any(|name| name == "niri") {
-            if let Err(problem) = kdl::save(&[("palette.kdl", kdl::palette(&colours))]) {
+            let text = kdl::palette(&self.settings.lock().unwrap(), &colours);
+            if let Err(problem) = kdl::save(&[("palette.kdl", text)]) {
                 util::log(&problem);
             }
         }
@@ -302,16 +357,16 @@ impl App {
 
     pub fn show_wallpaper(&self, animate: bool) {
         let path = self.current_wallpaper();
-        let (fill, monitors, animate) = {
+        let (fill, monitors, animate, ours) = {
             let settings = self.settings.lock().unwrap();
-            (settings.text("wallpaper.fill"), settings.get("wallpaper.monitors"), animate && settings.text("look.motion") != "off")
+            (settings.text("wallpaper.fill"), settings.get("wallpaper.monitors"), animate && settings.text("look.motion") != "off", settings.text("wallpaper.program") == "waxwing")
         };
         let name = PathBuf::from(&path).file_stem().unwrap_or_default().to_string_lossy().to_string();
         self.hub.publish("wallpaper", json!({ "path": path, "name": name }));
         if std::env::var("WAYLAND_DISPLAY").is_err() {
             return; // no screen yet
         }
-        if let Err(problem) = self.wallpaper.lock().unwrap().show(&path, &fill, &monitors, animate) {
+        if let Err(problem) = self.wallpaper.lock().unwrap().show(&path, &fill, &monitors, animate, ours) {
             self.hub.event("error", json!({ "text": problem }));
         }
         self.run_hooks("wallpaper", &[("WAXWING_WALLPAPER", &path)]);
@@ -322,7 +377,14 @@ impl App {
         let all = wallpaper::list(&folders);
         let current = self.current_wallpaper();
         let place = all.iter().position(|item| item["path"] == current.as_str());
-        let next = place.map(|p| (p + 1) % all.len().max(1)).unwrap_or(0);
+        let mut next = place.map(|p| (p + 1) % all.len().max(1)).unwrap_or(0);
+        if self.settings.lock().unwrap().flag("wallpaper.shuffle") && all.len() > 1 {
+            // Any picture, except the one that's up now.
+            next = util::now() as usize % all.len();
+            if Some(next) == place {
+                next = (next + 1) % all.len();
+            }
+        }
         let path = all.get(next).and_then(|item| item["path"].as_str()).ok_or("There aren't any wallpapers to switch to.")?;
         self.change_setting("wallpaper.path", &json!(path))
     }
@@ -401,6 +463,55 @@ impl App {
         }
     }
 
+    pub fn focused_window(&self) -> Option<u64> {
+        let world = self.world.lock().unwrap();
+        world.windows.iter().find(|w| w["is_focused"] == true).and_then(|w| w["id"].as_u64())
+    }
+
+    /// niri always keeps an empty workspace at the end. This is its id.
+    pub fn empty_workspace(&self) -> Result<Value, String> {
+        let world = self.world.lock().unwrap();
+        let here = world.workspaces.iter().find(|w| w["is_focused"] == true).map(|w| w["output"].clone());
+        let last = world.workspaces.iter().filter(|w| Some(&w["output"]) == here.as_ref()).max_by_key(|w| w["idx"].as_u64());
+        last.map(|w| w["id"].clone()).ok_or("niri didn't list any workspaces.".into())
+    }
+
+    /// Shows or hides the on-screen keyboard.
+    pub fn toggle_keyboard(&self) -> Result<(), String> {
+        let mut running = self.keyboard.lock().unwrap();
+        // It might have been closed in another way.
+        let alive = running.as_mut().is_some_and(|child| child.try_wait().is_ok_and(|ended| ended.is_none()));
+        if let Some(mut old) = running.take() {
+            old.kill().ok();
+            old.wait().ok();
+        }
+        if !alive {
+            let known = ["wvkbd-mobintl", "wvkbd-deskintl", "wvkbd", "squeekboard"];
+            let name = known.iter().find(|name| util::has_program(name)).ok_or("The on-screen keyboard needs wvkbd. Install it and try again.")?;
+            *running = quiet(name, &[]);
+        }
+        self.hub.publish("keyboard", json!(running.is_some()));
+        Ok(())
+    }
+
+    pub fn keep_until_stop(&self, child: Child) {
+        self.helpers.lock().unwrap().push(child);
+    }
+
+    /// Runs your "battery" hooks when it goes past 20, 10 or 5 percent, and
+    /// when you plug it in or out.
+    pub fn check_battery(&self) {
+        let Some((charge, charging)) = power::battery() else { return };
+        power::remember(charge, charging);
+        let old = self.last_battery.lock().unwrap().replace((charge, charging));
+        let Some((before, was_charging)) = old else { return };
+        power::full_enough(self, before, charge, charging);
+        let crossed = [20, 10, 5].iter().any(|line| before > *line && charge <= *line);
+        if crossed || charging != was_charging {
+            self.run_hooks("battery", &[("WAXWING_BATTERY", &charge.to_string()), ("WAXWING_CHARGING", if charging { "yes" } else { "no" })]);
+        }
+    }
+
     // -------------------------------------------------------------------- scratchpad
 
     /// niri has no hidden place for windows, so the scratchpad is a normal
@@ -411,11 +522,8 @@ impl App {
         if world.workspaces.iter().any(|w| w["name"] == "scratchpad") {
             return Ok(());
         }
-        // niri always keeps an empty workspace at the end. Use that one.
-        let here = world.workspaces.iter().find(|w| w["is_focused"] == true).map(|w| w["output"].clone());
-        let last = world.workspaces.iter().filter(|w| Some(&w["output"]) == here.as_ref()).max_by_key(|w| w["idx"].as_u64());
-        let id = last.map(|w| w["id"].clone()).ok_or("niri didn't list any workspaces.")?;
         drop(world);
+        let id = self.empty_workspace()?;
         niri::action("SetWorkspaceName", json!({ "name": "scratchpad", "workspace": { "Id": id } }))?;
         Ok(())
     }
@@ -434,11 +542,7 @@ impl App {
     pub fn send_to_scratchpad(&self, id: Option<u64>) -> Result<(), String> {
         let id = match id {
             Some(id) => id,
-            None => {
-                let world = self.world.lock().unwrap();
-                let focused = world.windows.iter().find(|w| w["is_focused"] == true);
-                focused.and_then(|w| w["id"].as_u64()).ok_or("There's no window to send away.")?
-            }
+            None => self.focused_window().ok_or("There's no window to send away.")?,
         };
         self.make_scratchpad()?;
         niri::action("MoveWindowToFloating", json!({ "id": id }))?;
@@ -597,9 +701,14 @@ impl App {
 
     fn open_look(path: &str) -> Result<Value, String> {
         let text = fs::read_to_string(util::expand(path)).map_err(|e| format!("Couldn't open that look: {e}"))?;
-        let look: Value = serde_json::from_str(&text).map_err(|_| "That file isn't a Waxwing look.")?;
+        let mut look: Value = serde_json::from_str(&text).map_err(|_| "That file isn't a Waxwing look.")?;
         if look["waxwing_look"] != 1 {
             return Err("That file isn't a Waxwing look, or it's from a newer version.".into());
+        }
+        // Before 0.5 dripping was one of the bar's shapes.
+        if look["settings"]["bar.style"] == "drips" {
+            look["settings"]["bar.style"] = json!("plain");
+            look["settings"]["bar.drips"] = json!(true);
         }
         Ok(look)
     }
@@ -620,7 +729,6 @@ impl App {
 
     pub fn apply_look(&self, path: &str) -> Result<(), String> {
         let look = Self::open_look(path)?;
-        let before = self.settings.lock().unwrap().all();
 
         // Save the picture under our own folder. Only take the end of the
         // name, so a sneaky "../../" can't put it somewhere else.
@@ -635,14 +743,20 @@ impl App {
             picture = Some(place.to_string_lossy().to_string());
         }
 
+        self.use_look(look["settings"].as_object().cloned().unwrap_or_default(), picture)
+    }
+
+    /// Changes many settings together, and remembers the old ones for undo.
+    fn use_look(&self, changes: serde_json::Map<String, Value>, picture: Option<String>) -> Result<(), String> {
+        let before = self.settings.lock().unwrap().all();
         let mut old = BTreeMap::new();
         {
             let mut settings = self.settings.lock().unwrap();
-            for (key, value) in look["settings"].as_object().cloned().unwrap_or_default() {
+            for (key, value) in changes {
                 if belongs_in_look(&key) {
                     old.insert(key.clone(), settings.get(&key));
                     // A look from a newer version might have settings we don't know.
-                    if let Err(problem) = settings.set(&key, &value) {
+                    if let Err(problem) = settings.change(&key, &value) {
                         util::log(&problem);
                     }
                 }
@@ -652,16 +766,67 @@ impl App {
                 settings.set("wallpaper.path", &json!(picture))?;
             }
         }
-        *self.look_before.lock().unwrap() = Some(old);
+        {
+            let mut steps = self.look_before.lock().unwrap();
+            steps.push(old);
+            if steps.len() > 20 {
+                steps.remove(0);
+            }
+        }
         self.settings_changed(&before);
         Ok(())
     }
 
+    /// Uses one of the looks that come with Waxwing. They keep your colours
+    /// and wallpaper, and they leave out what's on the bar.
+    pub fn use_ready_look(&self, id: &str) -> Result<(), String> {
+        let looks = ready_looks();
+        let look = looks.iter().find(|look| look["id"] == id).ok_or("There's no look with that name.")?;
+        let mut changes = serde_json::Map::new();
+        // Anything another look changes goes back to normal first, or bits
+        // of the last look would stay behind.
+        for other in &looks {
+            for key in other["settings"].as_object().into_iter().flat_map(|map| map.keys()) {
+                changes.insert(key.clone(), self.settings.lock().unwrap().normal(key));
+            }
+        }
+        changes.extend(look["settings"].as_object().cloned().unwrap_or_default());
+        self.use_look(changes, None)
+    }
+
+    /// Rolls the dice for everything that's only for fun.
+    pub fn surprise_look(&self) -> Result<(), String> {
+        let mut seed = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|time| time.as_nanos() as u64).unwrap_or(1) | 1;
+        let mut dice = |sides: usize| {
+            // A simple way to make random numbers, called xorshift.
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            (seed >> 8) as usize % sides
+        };
+        let mut changes = serde_json::Map::new();
+        let keys = ["bar.style", "workspaces.style", "system.style", "clock.style", "windows.open_effect", "windows.close_effect", "wallpaper.transition", "wallpaper.weather", "osd.style", "notifications.arrive"];
+        let schema = self.settings.lock().unwrap().schema.clone();
+        for key in keys {
+            let options = schema.iter().find(|item| item["key"] == key).and_then(|item| item["options"].as_array().cloned()).unwrap_or_default();
+            let options: Vec<Value> = options.iter().map(|option| option["value"].clone()).filter(|value| value != "random" && value != "none").collect();
+            if !options.is_empty() {
+                changes.insert(key.to_string(), options[dice(options.len())].clone());
+            }
+        }
+        changes.insert("look.corners".into(), json!(dice(13) * 2));
+        changes.insert("windows.radius".into(), json!(dice(10) * 2));
+        changes.insert("colour.swatch".into(), json!(dice(5)));
+        changes.insert("windows.border".into(), json!(dice(4) + 1));
+        changes.insert("windows.border_angle".into(), json!(dice(24) * 15));
+        self.use_look(changes, None)
+    }
+
     pub fn undo_look(&self) -> Result<(), String> {
-        let old = self.look_before.lock().unwrap().take().ok_or("There's no look to undo.")?;
+        let old = self.look_before.lock().unwrap().pop().ok_or("There's no look to undo.")?;
         let before = self.settings.lock().unwrap().all();
         for (key, value) in old {
-            self.settings.lock().unwrap().set(&key, &value)?;
+            self.settings.lock().unwrap().change(&key, &value)?;
         }
         self.settings_changed(&before);
         Ok(())
@@ -682,6 +847,35 @@ impl App {
                 std::thread::spawn(move || child.wait());
             }
         }
+    }
+
+    /// Starts a timer, or stops the one that's running if you give null.
+    pub fn start_timer(&self, timer: Value) {
+        *self.timer.lock().unwrap() = if timer.is_null() { None } else { Some(timer.clone()) };
+        self.hub.publish("timer", timer);
+    }
+
+    /// How often to take a break, from the settings.
+    pub fn break_plan(&self) -> Option<breaks::Plan> {
+        let settings = self.settings.lock().unwrap();
+        let number = |key: &str| settings.number(key) as u64;
+        settings.flag("breaks.on").then(|| breaks::Plan {
+            look_every: number("breaks.minutes") * 60,
+            look_for: number("breaks.seconds"),
+            stand_every: number("breaks.stand_minutes") * 60,
+            stand_for: number("breaks.stand_seconds"),
+        })
+    }
+
+    /// Gets the forecast if it's time to.
+    pub fn check_weather(&self, minutes_since: u64) -> bool {
+        let every = self.settings.lock().unwrap().number("weather.minutes") as u64;
+        let now = self.weather_wanted.swap(false, Ordering::Relaxed);
+        if now || minutes_since >= every {
+            forecast::refresh(self);
+            return true;
+        }
+        false
     }
 
     pub fn calendar(&self) -> Calendar {
@@ -747,6 +941,14 @@ impl App {
             self.update_colours();
             self.show_wallpaper(true);
         }
+        // "Surprise me" window animations change every hour.
+        let hour = kdl::hour();
+        let new_hour = self.last_hour.swap(hour, Ordering::Relaxed) != hour;
+        if new_hour && effects::is_random(&self.settings.lock().unwrap()) {
+            if let Err(problem) = self.write_niri_config() {
+                util::log(&problem);
+            }
+        }
         let follow = self.settings.lock().unwrap().flag("nightlight.follow_sun");
         if follow {
             let running = self.nightlight.lock().unwrap().is_some();
@@ -762,13 +964,20 @@ impl App {
     }
 
     pub fn stop(&self) {
-        for child in [&self.caffeine, &self.nightlight, &self.clipboard_watcher] {
+        capture::stop(self).ok();
+        self.screentime.lock().unwrap().save();
+        for mut child in self.helpers.lock().unwrap().drain(..) {
+            child.kill().ok();
+            child.wait().ok();
+        }
+        for child in [&self.caffeine, &self.nightlight, &self.clipboard_watcher, &self.keyboard] {
             if let Some(mut child) = child.lock().unwrap().take() {
                 child.kill().ok();
                 child.wait().ok();
             }
         }
         self.wallpaper.lock().unwrap().stop();
+        desktop::put_back();
     }
 
     pub fn wants_full_sensors(&self) -> bool {
@@ -780,6 +989,11 @@ pub fn ready_palettes() -> Vec<Value> {
     serde_json::from_str(include_str!("../../../data/palettes.json")).unwrap_or_default()
 }
 
+/// The looks that come with Waxwing.
+pub fn ready_looks() -> Vec<Value> {
+    serde_json::from_str(include_str!("../../../data/looks.json")).unwrap_or_default()
+}
+
 /// Is this hour between two others? Works past midnight too.
 fn between(hour: f64, start: f64, end: f64) -> bool {
     if start <= end { hour >= start && hour < end } else { hour >= start || hour < end }
@@ -788,8 +1002,14 @@ fn between(hour: f64, start: f64, end: f64) -> bool {
 /// Settings that are about how things look. Nothing here can run a command,
 /// so a look from a stranger is safe to open.
 fn belongs_in_look(key: &str) -> bool {
-    let groups = ["look.", "colour.", "workspaces.", "clock."];
-    let single = ["bar.edge", "bar.height", "bar.left", "bar.center", "bar.right", "bar.title_length", "windows.gaps", "windows.border", "windows.radius", "windows.shadow", "wallpaper.fill", "tokens", "system.style", "system.show", "pins.icon_size", "notifications.corner"];
+    let groups = ["look.", "colour.", "workspaces.", "clock.", "osd."];
+    let single = [
+        "bar.style", "music.style", "bar.drips", "bar.drip", "bar.wax", "bar.margin", "bar.opacity", "bar.text", "bar.spacing", "pins.magnify", "wallpaper.transition", "wallpaper.transition_ms",
+        "wallpaper.weather", "wallpaper.weather_amount", "wallpaper.drift", "wallpaper.dim", "windows.open_effect", "windows.close_effect", "windows.border_style",
+        "windows.border_angle", "windows.shadow_size", "windows.fade_others", "windows.outer_gap", "notifications.arrive", "notifications.timer", "notifications.width",
+        "launcher.width", "launcher.place", "lock.side", "lock.clock_size", "lock.dim", "lock.weather",
+        "bar.edge", "bar.height", "bar.left", "bar.center", "bar.right", "bar.title_length", "windows.gaps", "windows.border", "windows.radius", "windows.shadow", "wallpaper.fill", "tokens", "system.style", "system.show", "pins.icon_size", "notifications.corner",
+    ];
     // Your location and which of your apps are themed are your own business.
     let private = ["colour.latitude", "colour.longitude", "colour.apps", "colour.pinned", "colour.sunrise", "colour.sunset"];
     !private.contains(&key) && (single.contains(&key) || groups.iter().any(|group| key.starts_with(group)))
@@ -845,7 +1065,7 @@ mod tests {
 
     #[test]
     fn looks_never_hold_code_or_private_things() {
-        for key in ["hooks", "windows.shortcuts", "widgets.script", "plugins.enabled", "colour.latitude", "calendar.feeds", "launcher.web", "clipboard.on", "pins.apps"] {
+        for key in ["hooks", "windows.shortcuts", "widgets.script", "plugins.enabled", "colour.latitude", "calendar.feeds", "automations", "weather.latitude", "weather.place", "todo.file", "launcher.web", "clipboard.on", "pins.apps", "desktop.widgets", "screentime.on"] {
             assert!(!belongs_in_look(key), "{key}");
         }
         assert!(belongs_in_look("bar.left") && belongs_in_look("colour.strength"));

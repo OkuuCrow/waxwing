@@ -20,10 +20,18 @@ Singleton {
     property bool powerMenu: false
     property bool keysOpen: false
     property bool editingBar: false
+    property bool ruler: false
+    property bool editingDesktop: false
 
     // Bar widgets put themselves in here so panels know where to hang.
     // The name is screen + "/" + panel.
     property var anchors: ({})
+
+    // The bird hops when something happens.
+    signal hopped
+    function hop() {
+        hopped();
+    }
 
     function focusedScreen() {
         return Daemon.focusedOutput || (Quickshell.screens[0]?.name ?? "");
@@ -51,6 +59,24 @@ Singleton {
         launcher = "";
         powerMenu = false;
         keysOpen = false;
+    }
+
+    // ---- Small helpers for things the daemon did
+    // Says what was copied from the screen, or why it didn't work.
+    function sayCopied(text, error) {
+        if (error)
+            Daemon.happened("error", { text: error });
+        else
+            Daemon.happened("copied", { text: text });
+    }
+    function toggleGameMode() {
+        const on = !Daemon.gameMode;
+        Daemon.ask("game", { on: on }, (changes, error) => {
+            if (error)
+                Daemon.happened("error", { text: error });
+            else
+                Daemon.happened("game", { on: on, changes: changes ?? [] });
+        });
     }
 
     // ---- Do Not Disturb. It can be on for a few different reasons.
@@ -81,4 +107,6 @@ Singleton {
     readonly property bool dnd: (Config.v["notifications.dnd"] ?? false) || scheduled
         || (sharing && (Config.v["notifications.dnd_sharing"] ?? true))
         || (fullscreen && (Config.v["notifications.dnd_fullscreen"] ?? true))
+        || (focusing && (Config.v["focus.quiet"] ?? true))
+    readonly property bool focusing: Daemon.timer?.kind === "focus"
 }

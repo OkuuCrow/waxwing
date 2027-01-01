@@ -35,7 +35,7 @@ Column {
         delegate: ListItem {
             required property var modelData
             width: ListView.view.width
-            image: Quickshell.iconPath(modelData.icon, "application-x-executable")
+            image: Apps.picture(modelData.icon)
             title: modelData.name
             detail: modelData.comment
             onClicked: chooser.chosen(modelData)

@@ -1,0 +1,68 @@
+[
+ {
+  "id": "clean",
+  "name": "Clean",
+  "about": "How Waxwing comes: a plain bar, small candles and a lively bird.",
+  "settings": {}
+ },
+ {
+  "id": "candlelight",
+  "name": "Candlelight",
+  "about": "Dripping wax, flames that flicker and windows that melt.",
+  "settings": {
+   "bar.drips": true, "look.flames": "moving", "look.loose": true, "windows.close_effect": "wax"
+  }
+ },
+ {
+  "id": "quiet",
+  "name": "Quiet",
+  "about": "A plain bar and hardly any colour. Nothing bounces.",
+  "settings": {
+   "look.motion": "normal", "look.lively": "quiet", "look.corners": 10, "look.bird": false,
+   "bar.style": "plain", "workspaces.style": "candles", "workspaces.fly": false, "pins.magnify": false, "clock.style": "plain",
+   "windows.open_effect": "grow", "windows.close_effect": "grow", "windows.border_style": "one", "windows.radius": 8, "windows.shadow": false,
+   "osd.style": "line", "wallpaper.transition": "fade", "wallpaper.drift": 0.0, "notifications.timer": false
+  }
+ },
+ {
+  "id": "berries",
+  "name": "Berry bush",
+  "about": "Round islands, berries for workspaces and leaves in the wind.",
+  "settings": {
+   "look.corners": 22, "bar.style": "islands", "bar.height": 36, "bar.margin": 8, "workspaces.style": "berries", "system.style": "ring",
+   "windows.open_effect": "ripple", "windows.close_effect": "swirl", "windows.radius": 18, "windows.gaps": 14,
+   "wallpaper.weather": "leaves", "wallpaper.transition": "circle", "osd.style": "number"
+  }
+ },
+ {
+  "id": "first-snow",
+  "name": "First snow",
+  "about": "A floating bar, slow feathers and snow on the wallpaper.",
+  "settings": {
+   "look.speed": 0.8, "look.corners": 18, "bar.style": "floating", "bar.margin": 8, "bar.opacity": 0.9, "clock.style": "words",
+   "windows.open_effect": "feather", "windows.close_effect": "feather", "windows.radius": 14,
+   "wallpaper.weather": "snow", "wallpaper.transition": "wave", "notifications.arrive": "drop"
+  }
+ },
+ {
+  "id": "workshop",
+  "name": "Workshop",
+  "about": "Square corners, numbers, small gaps. More room for work.",
+  "settings": {
+   "look.motion": "normal", "look.speed": 1.6, "look.corners": 0, "look.outline": true, "bar.style": "plain", "bar.height": 28,
+   "workspaces.style": "numbers", "system.style": "graph", "clock.style": "plain", "windows.gaps": 4, "windows.radius": 0, "windows.border": 1,
+   "windows.border_style": "one", "windows.shadow": false, "windows.open_effect": "tiles", "windows.close_effect": "tiles",
+   "osd.style": "line", "wallpaper.transition": "blinds", "tokens": { "radius_button": 0, "radius_field": 0 }
+  }
+ },
+ {
+  "id": "bonfire",
+  "name": "Bonfire",
+  "about": "Flames, fireflies and long drips. For late evenings.",
+  "settings": {
+   "colour.strength": 0.9, "bar.drips": true, "bar.drip": 24, "look.flames": "moving", "look.loose": true, "workspaces.style": "candles", "system.style": "jar",
+   "windows.open_effect": "flame", "windows.close_effect": "flame", "windows.border": 3, "windows.radius": 12,
+   "wallpaper.weather": "fireflies", "wallpaper.transition": "wax", "wallpaper.dim": 0.2, "notifications.arrive": "pop"
+  }
+ }
+]

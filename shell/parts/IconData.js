@@ -3,6 +3,18 @@
 // Made by tools/make_icons.py. Change the drawings there, not here.
 // Put the markup inside a <g> that sets the stroke, and swap COLOR for a real colour.
 var paths = {
+    "cloud": "<path d=\"M9 12 H4.75 A2.75 2.75 0 0 1 4.4 6.53 A3.9 3.9 0 0 1 11.9 5.9 A3 3 0 0 1 12 12\"/>",
+    "sun-cloud": "<path d=\"M9.4 13 H5.9 A2.35 2.35 0 0 1 5.6 8.3 A3.3 3.3 0 0 1 11.9 7.8 A2.6 2.6 0 0 1 12 13\"/><path d=\"M3.7 7 A2.9 2.9 0 0 1 8.3 4\"/><path d=\"M5.8 1.9 V2\"/><path d=\"M2 4.2 L2.2 4.3\"/>",
+    "rain": "<path d=\"M9 9.75 H4.75 A2.6 2.6 0 0 1 4.4 4.6 A3.8 3.8 0 0 1 11.8 4.2 A2.8 2.8 0 0 1 12 9.75\"/><path d=\"M5 12 L4.3 13.7\"/><path d=\"M8 12 L7.3 13.7\"/><path d=\"M11 12 L10.3 13.7\"/>",
+    "snow": "<path d=\"M9 9.75 H4.75 A2.6 2.6 0 0 1 4.4 4.6 A3.8 3.8 0 0 1 11.8 4.2 A2.8 2.8 0 0 1 12 9.75\"/><circle cx=\"4.8\" cy=\"12.6\" r=\"1\" fill=\"COLOR\" stroke=\"none\"/><circle cx=\"8\" cy=\"13.5\" r=\"1\" fill=\"COLOR\" stroke=\"none\"/><circle cx=\"11.2\" cy=\"12.6\" r=\"1\" fill=\"COLOR\" stroke=\"none\"/>",
+    "storm": "<path d=\"M9 9.75 H4.75 A2.6 2.6 0 0 1 4.4 4.6 A3.8 3.8 0 0 1 11.8 4.2 A2.8 2.8 0 0 1 12 9.75\"/><path d=\"M8.6 7.4 L6.7 11 H9.2 L7.5 14\"/>",
+    "fog": "<path d=\"M2.5 4.5 H11\"/><path d=\"M4.5 8 H13.5\"/><path d=\"M2.5 11.5 H9.5\"/>",
+    "todo": "<path d=\"M2.5 4 L3.7 5.2 L5.9 2.9\"/><path d=\"M8.5 4 H13.5\"/><path d=\"M2.5 9 L3.7 10.2 L5.9 7.9\"/><path d=\"M8.5 9 H13.5\"/><path d=\"M8.5 13.2 H11\"/><circle cx=\"4\" cy=\"13.2\" r=\"1\" fill=\"COLOR\" stroke=\"none\"/>",
+    "bird": "<path d=\"M9 13.6 A4.9 4.9 0 1 1 12.4 10\"/><path d=\"M12.3 7 L14.4 8.5 L12.4 10\"/><path d=\"M6.2 4.3 C4.9 3.4 4.7 2.4 4.9 1.8 C6.6 1.9 8 2.7 8.6 3.9\"/><circle cx=\"9.8\" cy=\"7.8\" r=\"0.9\" fill=\"COLOR\" stroke=\"none\"/>",
+    "auto": "<path d=\"M3 4 H8.5 A3 3 0 0 1 8.5 10 H5\"/><path d=\"M7.4 7.4 L4.8 10 L7.4 12.6\"/><circle cx=\"12.4\" cy=\"12.4\" r=\"1.2\" fill=\"COLOR\" stroke=\"none\"/>",
+    "cursor": "<path d=\"M3.5 2.3 L3.9 12.3 L6.5 10 L8.3 13.8 L10.5 12.8 L8.700 9.100 L12.2 8.9 Z\"/>",
+    "apps": "<path d=\"M3.5 2.5 H5.75 A1 1 0 0 1 6.75 3.5 V5.75 A1 1 0 0 1 5.75 6.75 H3.5 A1 1 0 0 1 2.5 5.75 V3.5 A1 1 0 0 1 3.5 2.5 Z\"/><path d=\"M10.25 2.5 H12.5 A1 1 0 0 1 13.5 3.5 V5.75 A1 1 0 0 1 12.5 6.75 H10.25 A1 1 0 0 1 9.25 5.75 V3.5 A1 1 0 0 1 10.25 2.5 Z\"/><path d=\"M3.5 9.25 H5.75 A1 1 0 0 1 6.75 10.25 V12.5 A1 1 0 0 1 5.75 13.5 H3.5 A1 1 0 0 1 2.5 12.5 V10.25 A1 1 0 0 1 3.5 9.25 Z\"/><path d=\"M9.2 11.4 A2.2 2.2 0 1 1 13.6 11.4 A2.2 2.2 0 1 1 9.2 11.4 Z\"/>",
+    "bars": "<path d=\"M3 10 V12.5\"/><path d=\"M6.3 5 V12.5\"/><path d=\"M9.6 8 V12.5\"/><path d=\"M13 3 V9\"/>",
     "menu": "<path d=\"M2.5 4 H13.5\"/><path d=\"M2.5 8 H13.5\"/><path d=\"M2.5 12 H9.5\"/>",
     "search": "<path d=\"M7.08 11.49 A4.75 4.75 0 1 1 10.11 10.11 L14 14\"/>",
     "close": "<path d=\"M4 4 L12 12\"/><path d=\"M12 4 L4 12\"/>",
@@ -93,5 +105,22 @@ var paths = {
     "eye": "<path d=\"M9 12.4 C5.8 12.8 3.4 10.9 2 8 C3.3 5.3 5.4 3.6 8 3.6 C10.6 3.6 12.7 5.3 14 8 C13.5 9.1 12.8 10 12 10.8\"/><circle cx=\"8\" cy=\"8\" r=\"1.8\" fill=\"COLOR\" stroke=\"none\"/>",
     "eye-off": "<path d=\"M2.5 2.5 L13.5 13.5\"/><path d=\"M6.9 3.75 C9.9 3.1 12.5 4.9 14 8 C13.7 8.6 13.4 9.1 13 9.6\"/><path d=\"M3.1 6.3 C2.7 6.8 2.3 7.4 2 8 C3.5 11 6 12.9 9.2 12.35\"/>",
     "emoji": "<path d=\"M11 13.2 A6 6 0 1 1 13.2 11\"/><circle cx=\"5.9\" cy=\"6.4\" r=\"1\" fill=\"COLOR\" stroke=\"none\"/><circle cx=\"10.1\" cy=\"6.4\" r=\"1\" fill=\"COLOR\" stroke=\"none\"/><path d=\"M5.5 9.4 A3 3 0 0 0 10.5 9.4\"/>",
-    "calculator": "<path d=\"M8.4 14 H4.75 A1.75 1.75 0 0 1 3 12.25 V3.75 A1.75 1.75 0 0 1 4.75 2 H11.25 A1.75 1.75 0 0 1 13 3.75 V12.25 A1.75 1.75 0 0 1 11.4 14\"/><path d=\"M6 5 H10\"/><circle cx=\"5.9\" cy=\"8.25\" r=\"0.9\" fill=\"COLOR\" stroke=\"none\"/><circle cx=\"10.1\" cy=\"8.25\" r=\"0.9\" fill=\"COLOR\" stroke=\"none\"/><circle cx=\"5.9\" cy=\"11\" r=\"0.9\" fill=\"COLOR\" stroke=\"none\"/><circle cx=\"10.1\" cy=\"11\" r=\"0.9\" fill=\"COLOR\" stroke=\"none\"/>"
+    "calculator": "<path d=\"M8.4 14 H4.75 A1.75 1.75 0 0 1 3 12.25 V3.75 A1.75 1.75 0 0 1 4.75 2 H11.25 A1.75 1.75 0 0 1 13 3.75 V12.25 A1.75 1.75 0 0 1 11.4 14\"/><path d=\"M6 5 H10\"/><circle cx=\"5.9\" cy=\"8.25\" r=\"0.9\" fill=\"COLOR\" stroke=\"none\"/><circle cx=\"10.1\" cy=\"8.25\" r=\"0.9\" fill=\"COLOR\" stroke=\"none\"/><circle cx=\"5.9\" cy=\"11\" r=\"0.9\" fill=\"COLOR\" stroke=\"none\"/><circle cx=\"10.1\" cy=\"11\" r=\"0.9\" fill=\"COLOR\" stroke=\"none\"/>",
+    "record": "<path d=\"M11 13.2 A6 6 0 1 1 13.2 11\"/><circle cx=\"8\" cy=\"8\" r=\"2.5\" fill=\"COLOR\" stroke=\"none\"/>",
+    "phone": "<path d=\"M8.9 14 H6 A1.5 1.5 0 0 1 4.5 12.5 V3.5 A1.5 1.5 0 0 1 6 2 H10 A1.5 1.5 0 0 1 11.5 3.5 V12.5 A1.5 1.5 0 0 1 11.4 13\"/><path d=\"M7.25 4.25 H8.75\"/>",
+    "usb": "<path d=\"M8.4 14 H6 A1.5 1.5 0 0 1 4.5 12.5 V6.5 H11.5 V12.5 A1.5 1.5 0 0 1 11.2 13.4\"/><path d=\"M6 6.5 V2 H10 V6.5\"/><circle cx=\"8\" cy=\"9.75\" r=\"0.9\" fill=\"COLOR\" stroke=\"none\"/>",
+    "note": "<path d=\"M8.5 13.5 H4 A1.5 1.5 0 0 1 2.5 12 V4 A1.5 1.5 0 0 1 4 2.5 H12 A1.5 1.5 0 0 1 13.5 4 V9 L9.5 13.2\"/><path d=\"M5.5 6 H10.5\"/><path d=\"M5.5 9 H8\"/>",
+    "game": "<path d=\"M9.4 10.5 H6.2 L4.6 12.2 A1.6 1.6 0 0 1 2 11 L2.6 6.6 A2.6 2.6 0 0 1 5.2 4.5 H10.8 A2.6 2.6 0 0 1 13.4 6.6 L14 11 A1.6 1.6 0 0 1 11.6 12.3\"/><path d=\"M5.75 6.5 V8.5\"/><path d=\"M4.75 7.5 H6.75\"/><circle cx=\"10.5\" cy=\"7.5\" r=\"0.9\" fill=\"COLOR\" stroke=\"none\"/>",
+    "crop": "<path d=\"M4.5 2 V11.5 H9\"/><path d=\"M11.6 11.5 H14\"/><path d=\"M2 4.5 H11.5 V14\"/>",
+    "arrow": "<path d=\"M3 13 L12.5 3.5\"/><path d=\"M6.5 3 H13 V9\"/>",
+    "square": "<path d=\"M8.9 13 H3 V3 H13 V11\"/>",
+    "text": "<path d=\"M3 5 V3 H13 V5\"/><path d=\"M8 3 V13\"/><path d=\"M6 13 H10\"/>",
+    "blur": "<circle cx=\"4\" cy=\"4\" r=\"1.2\" fill=\"COLOR\" stroke=\"none\"/><circle cx=\"8\" cy=\"4\" r=\"1.2\" fill=\"COLOR\" stroke=\"none\"/><circle cx=\"12\" cy=\"4\" r=\"1.2\" fill=\"COLOR\" stroke=\"none\"/><circle cx=\"4\" cy=\"8\" r=\"1.2\" fill=\"COLOR\" stroke=\"none\"/><circle cx=\"8\" cy=\"8\" r=\"1.2\" fill=\"COLOR\" stroke=\"none\"/><circle cx=\"12\" cy=\"8\" r=\"0.7\" fill=\"COLOR\" stroke=\"none\"/><circle cx=\"4\" cy=\"12\" r=\"1.2\" fill=\"COLOR\" stroke=\"none\"/><circle cx=\"8\" cy=\"12\" r=\"0.7\" fill=\"COLOR\" stroke=\"none\"/><circle cx=\"12\" cy=\"12\" r=\"0.5\" fill=\"COLOR\" stroke=\"none\"/>",
+    "qr": "<path d=\"M2.5 2.5 H6.5 V6.5 H2.5 Z\"/><path d=\"M9.5 2.5 H13.5 V6.5 H9.5 Z\"/><path d=\"M2.5 9.5 H6.5 V13.5 H2.5 Z\"/><path d=\"M9.5 9.5 V11\"/><path d=\"M13.5 9.5 V11.5 H11.5\"/><path d=\"M9.5 13.5 H10\"/><path d=\"M13.5 13.5 V13.6\"/>",
+    "ruler": "<path d=\"M8.9 11 H2 V5 H14 V11 H11.8\"/><path d=\"M4.75 5 V7.25\"/><path d=\"M7.5 5 V8.25\"/><path d=\"M10.25 5 V7.25\"/>",
+    "dice": "<path d=\"M4.5 2.5 H11.5 A2 2 0 0 1 13.5 4.5 V11.5 A2 2 0 0 1 11.5 13.5 H4.5 A2 2 0 0 1 2.5 11.5 V4.5 A2 2 0 0 1 4.5 2.5 Z\"/><circle cx=\"5.6\" cy=\"5.6\" r=\"0.9\" fill=\"COLOR\" stroke=\"none\"/><circle cx=\"8\" cy=\"8\" r=\"0.9\" fill=\"COLOR\" stroke=\"none\"/><circle cx=\"10.4\" cy=\"10.4\" r=\"0.9\" fill=\"COLOR\" stroke=\"none\"/>",
+    "undo": "<path d=\"M5 3 L2.5 5.5 L5 8\"/><path d=\"M2.5 5.5 H9.5 A4 4 0 0 1 9.5 13.5 H6\"/>",
+    "pen": "<path d=\"M2.5 13.5 C5 9 6 13 8 10.5 C10 8 8.5 6.5 6.5 8 C4 10 10 5 13.5 2.5\"/>",
+    "layout": "<path d=\"M8.9 13 H4 A2 2 0 0 1 2 11 V5 A2 2 0 0 1 4 3 H12 A2 2 0 0 1 14 5 V11 A2 2 0 0 1 12 13\"/><path d=\"M6 3 V13\"/><path d=\"M10 3 V9.5\"/>",
+    "chart": "<path d=\"M2.5 13.5 H9\"/><path d=\"M11.6 13.5 H13.5\"/><path d=\"M4.25 10.5 V8\"/><path d=\"M8 10.5 V3\"/><path d=\"M11.75 10.5 V6\"/>"
 };

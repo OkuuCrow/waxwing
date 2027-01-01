@@ -5,7 +5,7 @@ use crate::distro::{self, Distro};
 use crate::process::{anyone_runs, first_program, has_program, output_of};
 use crate::report;
 use crate::session::pam_file;
-use crate::talk::{items, on_a_screen, say, say_json, topics, Done};
+use crate::talk::{ask, items, on_a_screen, say, say_json, topics, Done};
 use serde_json::{json, Value};
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -224,7 +224,10 @@ fn check_services(distro: &Distro) -> Vec<Check> {
 
 fn check_programs(distro: &Distro) -> Vec<Check> {
     let mut checks = Vec::new();
+    // The shell draws the wallpaper itself, unless you chose another program.
+    let ours = ask("get", json!({ "key": "wallpaper.program" })).map_or(true, |program| program != "other");
     checks.push(match first_program(&["awww", "swww", "swaybg"]) {
+        _ if ours => pass("Wallpaper", "shown by Waxwing"),
         Some(name) => pass("Wallpaper", format!("shown by {name}")),
         None => fail("Wallpaper", "Nothing here can show a wallpaper.", distro.install("wallpaper")),
     });
@@ -238,12 +241,49 @@ fn check_programs(distro: &Distro) -> Vec<Check> {
     } else {
         warning("Qt colours", "Qt apps won't follow your wallpaper without qt6ct.", distro.install("qt6ct"))
     });
+    checks.push(if has_program("cava") {
+        pass("Dancing bars", "cava is installed")
+    } else {
+        // Nobody needs these, so it isn't a warning.
+        pass("Dancing bars", "cava isn't installed, so the music bars stay off")
+    });
     checks.push(if has_program("gammastep") {
         pass("Night light", "gammastep is installed")
     } else {
         warning("Night light", "Night light needs gammastep.", distro.install("gammastep"))
     });
     checks.push(check_ddcutil(distro));
+    checks
+}
+
+/// Extras you only miss when you use them. So these are never warnings.
+fn check_extras(distro: &Distro) -> Vec<Check> {
+    let extras: [(&str, &[&str], &[&str], &str); 6] = [
+        ("Recording", &["slurp", "wf-recorder"], &["slurp", "wf-recorder"], "records the screen"),
+        ("GIFs", &["ffmpeg"], &["ffmpeg"], "records an area as a GIF"),
+        ("Copy text", &["slurp", "grim", "tesseract"], &["slurp", "grim", "tesseract"], "copies text from pictures"),
+        ("QR codes", &["slurp", "grim", "zbarimg"], &["slurp", "grim", "zbar"], "reads QR codes"),
+        ("USB sticks", &["udisksctl"], &["udisks2"], "opens and ejects drives"),
+        ("Phone", &["kdeconnect-cli"], &["kdeconnect"], "connects your phone"),
+    ];
+    let mut checks = Vec::new();
+    // Any one of these is enough.
+    let keyboard = "Screen keyboard";
+    checks.push(if first_program(&["wvkbd-mobintl", "wvkbd-deskintl", "wvkbd", "squeekboard"]).is_some() {
+        pass(keyboard, "ready")
+    } else {
+        Check { fix: Some(distro.install("wvkbd")), ..pass(keyboard, "not installed. It lets you type without a keyboard") }
+    });
+    for (name, programs, packages, about) in extras {
+        let missing: Vec<&str> = programs.iter().zip(packages).filter(|(program, _)| !has_program(program)).map(|(_, package)| *package).collect();
+        if missing.is_empty() {
+            checks.push(pass(name, "ready"));
+        } else {
+            let mut check = pass(name, format!("not installed. It {about}"));
+            check.fix = Some(missing.iter().map(|package| distro.install(package)).collect::<Vec<_>>().join("\n"));
+            checks.push(check);
+        }
+    }
     checks
 }
 
@@ -407,6 +447,7 @@ fn check_everything(distro: &Distro) -> Vec<Check> {
     checks.push(check_sound(distro));
     checks.extend(check_services(distro));
     checks.extend(check_programs(distro));
+    checks.extend(check_extras(distro));
     checks.push(check_font(distro));
     checks.push(check_brightness(distro));
     checks.extend(check_config());

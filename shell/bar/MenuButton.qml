@@ -8,12 +8,17 @@ import qs.parts
 BarButton {
     id: button
     tip: qsTr("Search apps, files and more")
-    onClicked: Shell.launcher = Shell.launcher === "" ? "all" : ""
+    onClicked: {
+        bird.peck();
+        Shell.launcher = Shell.launcher === "" ? "all" : "";
+    }
     onRightClicked: menu.openAt(button)
-    Bird {
+    onScrolled: steps => bird.turned(steps)
+    LiveBird {
+        id: bird
         anchors.verticalCenter: parent.verticalCenter
-        size: Math.min(22, button.height - 12)
-        asleep: Shell.dnd
+        size: Math.max(16, button.height - 9)
+        looking: button.hovered
     }
     Menu {
         id: menu

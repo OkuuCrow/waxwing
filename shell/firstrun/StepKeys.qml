@@ -1,4 +1,4 @@
-// Step 4: the shortcuts that get you furthest.
+// Step 5: the shortcuts that get you furthest.
 
 import QtQuick
 import qs.tokens

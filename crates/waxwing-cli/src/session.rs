@@ -379,6 +379,14 @@ pub fn settings(page: Option<&str>) -> Done {
     }
 }
 
+/// Opens the small editor for screenshots.
+pub fn annotate(file: &Path) -> Done {
+    let file = std::fs::canonicalize(file).map_err(|_| format!("There's no file at {}.", file.display()))?;
+    let mut command = quickshell("annotate.qml")?;
+    command.env("WAXWING_PICTURE", file);
+    start_detached(&mut command, "annotate").map(|_| ())
+}
+
 /// Opens a terminal. This is the one thing you need when everything else is
 /// broken, so it also works without waxwingd.
 pub fn terminal(command: &[String]) -> Done {
@@ -410,7 +418,10 @@ pub fn name_workspace(name: &str) -> Done {
 
 /// Opens a panel. Plugins can add their own, so check those too.
 pub fn panel(what: &str, name: &str) -> Done {
-    const PANELS: [&str; 7] = ["calendar", "system", "quick", "notifications", "wallpaper", "tray", "media"];
+    const PANELS: [&str; 18] = [
+        "calendar", "system", "quick", "notifications", "wallpaper", "tray", "media", "capture", "notes", "updates", "drives", "phone",
+        "arrangements", "screentime", "todo", "weather", "focus", "battery",
+    ];
     if !PANELS.contains(&name) {
         let plugins = crate::talk::ask("plugins.list", json!({}))?;
         if !items(&plugins).iter().any(|plugin| text(plugin, "id") == name && text(plugin, "kind") == "panel") {

@@ -25,7 +25,8 @@ Row {
     }
 
     BarButton {
-        visible: root.casts.length > 0
+        // Our own recording is one of these too, and it has its own dot.
+        visible: root.casts.length > (Daemon.recording !== null ? 1 : 0)
         output: root.output
         tip: qsTr("Your screen is being shared. Click to stop.")
         onClicked: Array.from(new Set(root.casts.map(cast => cast.session_id))).forEach(id => Daemon.niriDo("StopCast", { session_id: id }))
@@ -34,6 +35,28 @@ Row {
             height: parent.height
             Icon { name: "screen-share"; color: Theme.tail; anchors.verticalCenter: parent.verticalCenter }
             Label { text: qsTr("Sharing"); color: Theme.tail; font.pixelSize: Theme.textBar; anchors.verticalCenter: parent.verticalCenter }
+        }
+    }
+    // ---- Our own screen recording. Click to stop it.
+    BarButton {
+        id: recorder
+        visible: Daemon.recording !== null
+        output: root.output
+        tip: qsTr("Recording the screen. Click to stop.")
+        onClicked: Daemon.ask("record.stop")
+        property int seconds: 0
+        Timer {
+            interval: 1000
+            repeat: true
+            running: Daemon.recording !== null
+            triggeredOnStart: true
+            onTriggered: recorder.seconds = Math.max(0, Math.floor(Date.now() / 1000) - (Daemon.recording?.since ?? 0))
+        }
+        Row {
+            spacing: 5
+            height: parent.height
+            Rectangle { width: 9; height: 9; radius: 5; color: Theme.hot; anchors.verticalCenter: parent.verticalCenter }
+            Label { text: Format.clock(recorder.seconds); mono: true; font.pixelSize: Theme.textBar; anchors.verticalCenter: parent.verticalCenter }
         }
     }
     BarButton {

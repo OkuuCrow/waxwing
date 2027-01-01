@@ -1,11 +1,12 @@
-//! Finds wallpapers, makes small previews, and puts them on the screen
-//! using awww, swww or swaybg (whichever is installed).
+//! Finds wallpapers and makes small previews. The shell draws the wallpaper
+//! itself, but awww, swww or swaybg can do it too if you choose that.
 
 use crate::util;
 use serde_json::{json, Value};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
+use std::sync::Mutex;
 
 #[derive(Default)]
 pub struct Wallpaper {
@@ -54,7 +55,7 @@ pub fn list(folders: &[String]) -> Vec<Value> {
 }
 
 pub fn default_picture() -> String {
-    waxwing_proto::share_dir().join("data/wallpapers/snowy-pines.jpg").to_string_lossy().to_string()
+    waxwing_proto::share_dir().join("data/wallpapers/autumn-path.jpg").to_string_lossy().to_string()
 }
 
 /// Makes a small copy of a picture, or finds the one from last time.
@@ -70,6 +71,9 @@ pub fn preview(path: &str) -> Result<String, String> {
     let name = util::short_hash(format!("{path}{changed}").as_bytes());
     let folder = waxwing_proto::cache_dir().join("previews");
     let small = folder.join(format!("{name}.jpg"));
+    // One at a time, or two could write the same file.
+    static BUSY: Mutex<()> = Mutex::new(());
+    let _wait = BUSY.lock().unwrap_or_else(|broken| broken.into_inner());
     if small.exists() {
         return Ok(small.to_string_lossy().to_string());
     }
@@ -88,7 +92,12 @@ pub fn program() -> Option<&'static str> {
 
 impl Wallpaper {
     /// Shows a picture. "monitors" is a table like {"DP-1": "/other.jpg"}.
-    pub fn show(&mut self, path: &str, fill: &str, monitors: &Value, animate: bool) -> Result<(), String> {
+    pub fn show(&mut self, path: &str, fill: &str, monitors: &Value, animate: bool, ours: bool) -> Result<(), String> {
+        // Our own shell draws it, so the other programs can stop.
+        if ours {
+            self.stop();
+            return Ok(());
+        }
         let Some(program) = program() else {
             return Err("No wallpaper program found. Install awww or swaybg.".into());
         };
@@ -145,6 +154,9 @@ impl Wallpaper {
         if let Some(mut old) = self.swaybg.take() {
             old.kill().ok();
             old.wait().ok();
+        }
+        if std::mem::take(&mut self.daemon_started) {
+            util::start(program().unwrap_or("awww"), &["kill"]);
         }
     }
 }

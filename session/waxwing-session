@@ -46,6 +46,17 @@ fi
 export NIRI_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/waxwing/niri/config.kdl"
 export WAXWING_SESSION=1
 
+# Where mouse cursors can be. Many programs don't look in /usr/local.
+if [ -z "${XCURSOR_PATH:-}" ]; then
+    XCURSOR_PATH="${XDG_DATA_HOME:-$HOME/.local/share}/icons:$HOME/.icons"
+    dirs="${XDG_DATA_DIRS:-/usr/local/share:/usr/share}:"
+    while [ -n "$dirs" ]; do
+        XCURSOR_PATH="$XCURSOR_PATH:${dirs%%:*}/icons"
+        dirs="${dirs#*:}"
+    done
+    export XCURSOR_PATH="$XCURSOR_PATH:/usr/share/icons:/usr/share/pixmaps"
+fi
+
 # niri-session copies our variables into systemd or dinit. If they stayed
 # there, the next plain niri login would load Waxwing's config by mistake.
 clean_up() {
@@ -55,8 +66,8 @@ clean_up() {
         dbus-update-activation-environment NIRI_CONFIG= WAXWING_SESSION= 2>/dev/null
     fi
     case "$manager" in
-        systemd) systemctl --user unset-environment NIRI_CONFIG WAXWING_SESSION ;;
-        dinit) dinitctl --quiet --user unsetenv NIRI_CONFIG WAXWING_SESSION ;;
+        systemd) systemctl --user unset-environment NIRI_CONFIG WAXWING_SESSION XCURSOR_PATH ;;
+        dinit) dinitctl --quiet --user unsetenv NIRI_CONFIG WAXWING_SESSION XCURSOR_PATH ;;
     esac
 }
 # EXIT also runs after a crash. The other line turns signals into a normal exit.

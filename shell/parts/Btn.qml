@@ -19,6 +19,11 @@ Rectangle {
     implicitHeight: Theme.control
     radius: Theme.radiusButton
     opacity: enabled ? 1 : 0.45
+    // It gives in a bit when you press it.
+    scale: mouse.pressed ? 0.95 : 1
+    Behavior on scale { NumberAnimation { duration: Theme.quick; easing.type: Theme.curve; easing.overshoot: 3 } }
+    Behavior on color { ColorAnimation { duration: Theme.ms(90) } }
+    property color iconColor: contentColor
     activeFocusOnTab: enabled
     onActiveFocusChanged: if (activeFocus && !mouse.pressed) focusReason = Qt.TabFocusReason
     color: {
@@ -45,7 +50,7 @@ Rectangle {
         Icon {
             visible: button.icon !== ""
             name: button.icon
-            color: button.contentColor
+            color: button.iconColor
             anchors.verticalCenter: parent.verticalCenter
         }
         Label {

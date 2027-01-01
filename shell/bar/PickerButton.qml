@@ -4,7 +4,8 @@ import qs.tokens
 import qs.parts
 
 BarButton {
+    hue: 4
     tip: qsTr("Pick a colour")
     onClicked: Daemon.ask("colour.pick")
-    Icon { name: "picker"; color: Theme.ink; anchors.verticalCenter: parent.verticalCenter }
+    Icon { name: "picker"; color: tint; anchors.verticalCenter: parent.verticalCenter }
 }

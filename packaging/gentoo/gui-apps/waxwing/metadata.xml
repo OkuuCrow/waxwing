@@ -10,6 +10,7 @@
 		<flag name="calendar-feeds">Show online calendars</flag>
 		<flag name="night-light">Warmer screen colours at night</flag>
 		<flag name="portals">Screen sharing and file pickers in apps</flag>
+		<flag name="recording">Record the screen and read text from it</flag>
 		<flag name="wallpapers">Install the photos that come with Waxwing</flag>
 	</use>
 	<upstream>

@@ -8,46 +8,85 @@ Item {
     id: candle
     property int fullness: 0
     property bool lit: false
+    property bool waiting: false      // the flame is still flying over
     property bool hollow: false
     property bool urgent: false
-    width: 7
-    height: 24
+    width: 8
+    height: 25
 
-    readonly property int wax: fullness === 0 ? 5 : fullness === 1 ? 9 : fullness <= 3 ? 12 : 15
+    readonly property int wax: fullness === 0 ? 6 : fullness === 1 ? 10 : fullness <= 3 ? 13 : 16
+    readonly property bool burning: (lit && !waiting) || urgent
+    onBurningChanged: {
+        if (!Theme.flicker)
+            return;
+        if (burning)
+            flare.restart();
+        else
+            smoke.restart();
+    }
 
     Rectangle {
         id: stick
         anchors.bottom: parent.bottom
         width: parent.width
         height: candle.wax
-        radius: 2
-        color: candle.hollow ? "transparent" : candle.lit ? Theme.ink : Theme.inkSoft
+        radius: 2.5
+        // Without a flame, the candle itself has to show where you are.
+        color: candle.hollow ? "transparent" : candle.burning && !Theme.flames ? (candle.lit ? Theme.tip : Theme.tail) : candle.lit ? Theme.ink : Theme.lively === 2 ? Theme.blend(Theme.inkSoft, Theme.tail, 0.25) : Theme.inkSoft
         opacity: candle.fullness === 0 && !candle.lit ? 0.55 : 1
         border.width: candle.hollow ? 1 : 0
-        border.color: Theme.inkSoft
-        Behavior on height { NumberAnimation { duration: Theme.open; easing.type: Easing.OutCubic } }
+        border.color: candle.lit && !Theme.flames ? Theme.tip : Theme.inkSoft
+        Behavior on height { NumberAnimation { duration: Theme.open; easing.type: Theme.curve; easing.overshoot: 2.5 } }
+        Behavior on color { ColorAnimation { duration: Theme.quick } }
+        // A drop of wax that ran down the side.
+        Rectangle {
+            visible: Theme.lively === 2 && !candle.hollow && candle.wax > 8
+            x: parent.width - 1.5
+            y: 2
+            width: 2.5
+            height: parent.height * 0.45
+            radius: 1.25
+            color: parent.color
+        }
     }
-    // The flame from the logo, made simple enough to read at this size.
-    Image {
+    FlameShape {
         id: flame
-        readonly property color color: candle.urgent ? Theme.tail : Theme.tip
-        visible: candle.lit || candle.urgent
-        anchors.bottom: stick.top
-        anchors.bottomMargin: 1
-        anchors.horizontalCenter: parent.horizontalCenter
-        width: 7
-        height: 8
-        sourceSize: Qt.size(width * Screen.devicePixelRatio, height * Screen.devicePixelRatio)
-        source: "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 16"><path fill="#' + color.toString().slice(-6)
-            + '" d="M3 .8C1.4 1 1.3 4 1.2 7.500 1 12.500 3.500 15.300 7 15.300 10.800 15.300 13 12.700 12.900 9.300 12.800 5.500 7 .300 3 .800Z"/></svg>')
+        visible: candle.burning && Theme.flames
+        color: candle.urgent && !candle.lit ? Theme.tail : Theme.tip
+        anchors { bottom: stick.top; bottomMargin: 1; horizontalCenter: parent.horizontalCenter }
+        transformOrigin: Item.Bottom
 
-        // Flickers one time to get your attention, then stays still.
+        // It flares up when it's lit.
         SequentialAnimation {
-            running: candle.urgent && Theme.motion === "normal"
+            id: flare
+            NumberAnimation { target: flame; property: "scale"; from: 0.3; to: 1.35; duration: Theme.ms(130); easing.type: Easing.OutQuad }
+            NumberAnimation { target: flame; property: "scale"; to: 1; duration: Theme.ms(260); easing.type: Easing.OutBack }
+        }
+        // Flickers for a moment to get your attention.
+        SequentialAnimation {
+            running: candle.urgent && Theme.flicker
+            loops: 3
             NumberAnimation { target: flame; property: "opacity"; to: 0.25; duration: 120 }
             NumberAnimation { target: flame; property: "opacity"; to: 1; duration: 90 }
             NumberAnimation { target: flame; property: "opacity"; to: 0.45; duration: 110 }
             NumberAnimation { target: flame; property: "opacity"; to: 1; duration: 160 }
+        }
+    }
+    // One puff of smoke when it goes out.
+    Rectangle {
+        id: puff
+        width: 4
+        height: 4
+        radius: 2
+        opacity: 0
+        visible: opacity > 0
+        color: Theme.inkSoft
+        anchors.horizontalCenter: parent.horizontalCenter
+        ParallelAnimation {
+            id: smoke
+            NumberAnimation { target: puff; property: "y"; from: stick.y - 5; to: stick.y - 14; duration: Theme.ms(520); easing.type: Easing.OutQuad }
+            NumberAnimation { target: puff; property: "scale"; from: 0.6; to: 1.7; duration: Theme.ms(520) }
+            NumberAnimation { target: puff; property: "opacity"; from: 0.7; to: 0; duration: Theme.ms(520) }
         }
     }
 }

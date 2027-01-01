@@ -39,7 +39,7 @@ Column {
             node: modelData
             canOpen: false
             label: modelData.properties["application.name"] ?? modelData.description ?? ""
-            image: Quickshell.iconPath(modelData.properties["application.icon-name"] ?? (modelData.properties["application.process.binary"] ?? ""), "application-x-executable")
+            image: Apps.picture(modelData.properties["application.icon-name"] ?? (modelData.properties["application.process.binary"] ?? ""))
         }
     }
 }

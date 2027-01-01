@@ -56,7 +56,7 @@ They go in `dist/`. Set `DIST` to put them somewhere else.
 ```
 packaging/make-source.sh --deb
 cd dist
-dpkg-source -x waxwing_0.1.0-1.dsc build
+dpkg-source -x waxwing_0.6.0-1.dsc build
 cd build
 sudo apt build-dep .
 dpkg-buildpackage -b -us -uc
@@ -83,7 +83,7 @@ there yourself. makepkg uses it if it's already there:
 
 ```
 packaging/make-source.sh
-cp dist/waxwing-0.1.0.tar.gz packaging/arch/
+cp dist/waxwing-0.6.0.tar.gz packaging/arch/
 cd packaging/arch
 makepkg -si
 ```
@@ -121,3 +121,17 @@ PACK_TABLE
   first release.
 - Look at each distro's rules about AI-assisted work before you submit a
   package there, because AI was used on Waxwing.
+
+## Files that are made by a script
+
+They're all in the source already, so building a package doesn't need any of these tools.
+
+| Script | Makes | Needs |
+|---|---|---|
+| `tools/make_schema.py` | `data/settings.json`, `docs/settings.md` | Python |
+| `tools/make_icons.py` | `assets/icons`, `shell/parts/IconData.js` | Python |
+| `tools/make_effects.py` | `assets/shaders` | qsb, from Qt's shader tools |
+| `tools/make_sounds.py` | `assets/sounds` | Python |
+| `tools/make_logo.py` | `assets/logo` | Python with numpy |
+| `tools/make_cursors.py` | `assets/cursors` | rsvg-convert, numpy, Pillow |
+| `tools/bird3d/render.py`, then `sheet.py` | `assets/bird3d` | Blender, numpy, Pillow |

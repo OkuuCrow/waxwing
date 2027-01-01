@@ -24,6 +24,13 @@ binds {
     Mod+Alt+C hotkey-overlay-title="Pick a colour from the screen" { spawn "waxwing" "colour" "pick"; }
     Mod+Alt+Comma hotkey-overlay-title="Settings" { spawn "waxwing" "settings"; }
     Mod+Alt+D hotkey-overlay-title="Do Not Disturb" { spawn "waxwing" "dnd" "toggle"; }
+    Mod+Shift+C hotkey-overlay-title="Capture the screen" { spawn "waxwing" "panel" "toggle" "capture"; }
+    Mod+Alt+R hotkey-overlay-title="Record an area, or stop" { spawn "waxwing" "record" "area"; }
+    Mod+Alt+T hotkey-overlay-title="Copy text from the screen" { spawn "waxwing" "copy-text"; }
+    Mod+Shift+N hotkey-overlay-title="Notes" { spawn "waxwing" "panel" "toggle" "notes"; }
+    Mod+Alt+G hotkey-overlay-title="Game mode" { spawn "waxwing" "game" "toggle"; }
+    Mod+Shift+T hotkey-overlay-title="Open the last closed app again" { spawn "waxwing" "reopen"; }
+    Mod+Shift+S hotkey-overlay-title="Keep this window on every workspace" { spawn "waxwing" "sticky"; }
     Mod+Shift+Slash hotkey-overlay-title="Every shortcut" { spawn "waxwing" "keys"; }
     Super+Alt+L hotkey-overlay-title="Lock" { spawn "waxwing" "lock"; }
     Mod+Shift+E hotkey-overlay-title="Shut down, restart, log out" { spawn "waxwing" "power"; }

@@ -33,6 +33,18 @@ Singleton {
     property var scratchpad: []
     property bool locked: false
     property bool powerProfiles: false
+    property var sticky: []             // windows that follow you around
+    property var recording: null        // { since, gif } while the screen is recorded
+    property var updates: null
+    property var drives: []
+    property var hotspot: null
+    property bool keyboard: false       // the one on the screen
+    property bool gameMode: false
+    property var picked: []             // the last colours you picked
+    property var todo: []
+    property var weather: null
+    property var candles: ({ today: 0, week: [], streak: 0, total: 0 })
+    property var automations: []        // the names of the ones that are on right now
 
     // The parts of niri's state that get used the most.
     readonly property var windows: niri.windows ?? []
@@ -50,7 +62,9 @@ Singleton {
         hello: "hello", config: "config", config_info: "configInfo", palette: "palette", wallpaper: "wallpaper",
         niri: "niri", outputs: "outputs", sensors: "sensors", clipboard: "clipboard", clipboard_private: "clipboardPrivate",
         brightness: "brightness", caffeine: "caffeine", nightlight: "nightlight", timer: "timer", scratchpad: "scratchpad", locked: "locked",
-        power_profiles: "powerProfiles"
+        power_profiles: "powerProfiles", sticky: "sticky", recording: "recording", updates: "updates", drives: "drives",
+        hotspot: "hotspot", keyboard: "keyboard", game_mode: "gameMode", picked: "picked",
+        todo: "todo", weather: "weather", candles: "candles", automations: "automations"
     })
 
     property int lastId: 1

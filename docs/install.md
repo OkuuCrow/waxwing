@@ -18,12 +18,22 @@ Honestly: not much on real computers yet.
 | What | Where | How far |
 |---|---|---|
 | Everything on screen | niri 26.12 in a window on Ubuntu 24.04, without a graphics card | Bar, panels, launcher, Settings, notifications, lock screen, all looked at and clicked through |
+| Recording, GIFs, copying text, drawing on pictures, saved workspaces, game mode | same | They really ran, and the files came out right |
+| USB sticks, your phone, hotspot, Wi-Fi codes, charge limit | same | Only with stand-in programs, no real stick, phone or Wi-Fi |
+| The login screen | same | Logged in through a stand-in for greetd, never the real one |
+| Animations, window effects, weather | same | Each one ran and was looked at frame by frame. Without a graphics card we can't say how smooth they are |
+| To-do list, focus candles, breaks, automations, backups, dancing bars, the 3D bird | same | They really ran. The music was a made-up test sound |
+| The forecast | same | Only with a pretend server. The real open-meteo.com couldn't be reached from the test computer |
+| The cursors, and importing themes | same | They showed up in niri, and six real themes from other people installed fine |
+| App icons, and importing themes | same | Papirus and Humanity, the real ones, installed fine and showed on the bar, in the launcher and in Settings |
+| The KDE Store | same | Only with a pretend store that answers like the real one. The real one couldn't be reached from the test computer |
+| The battery panel | same | Only with a pretend battery |
+| niri 26.04 | same | Setup, bar, wallpaper, window effects, launcher, quick settings, the to-do list and the 3D bird ran. The rest wasn't looked at |
 | `make install` | Ubuntu 24.04 | Installed, and Waxwing ran from there |
 | `.deb` and `.rpm` | Built on Ubuntu 24.04 | They build. Nobody has installed them |
 | `install.sh` | Every distro it knows, only with `--dry-run` | It shows the right commands |
 | Starting from a login screen | nowhere yet | Tested with fake programs only |
 | Real AMD, Intel and NVIDIA cards, two monitors, real sleep, real Wi-Fi | nowhere yet | |
-| niri 26.04 | nowhere yet | Waxwing leaves out the parts it doesn't have |
 
 If you try one of the others, please open an issue and say how it went, also
 when it worked.
@@ -153,7 +163,7 @@ sudo emaint sync -r guru
 ```
 
 Then copy `packaging/gentoo/gui-apps/waxwing` to your own overlay and run
-`ebuild waxwing-0.1.0.ebuild manifest` followed by
+`ebuild waxwing-0.6.0.ebuild manifest` followed by
 `emerge --ask gui-apps/waxwing`. This needs a release on GitHub.
 
 ## NixOS
@@ -187,14 +197,14 @@ machine, or in a container (toolbox or distrobox), with the steps in
 Silverblue, Kinoite and Bazzite:
 
 ```
-sudo rpm-ostree install ./waxwing-0.1.0-1.*.rpm ./waxwing-wallpapers-0.1.0-1.*.rpm
+sudo rpm-ostree install ./waxwing-0.6.0-1.*.rpm ./waxwing-wallpapers-0.6.0-1.*.rpm
 systemctl reboot
 ```
 
 MicroOS, Aeon and Kalpa:
 
 ```
-sudo transactional-update pkg install ./waxwing-0.1.0-1.*.rpm ./waxwing-wallpapers-0.1.0-1.*.rpm
+sudo transactional-update pkg install ./waxwing-0.6.0-1.*.rpm ./waxwing-wallpapers-0.6.0-1.*.rpm
 sudo reboot
 ```
 
@@ -243,7 +253,7 @@ remove it with your package manager.
 
 | Where | What |
 |---|---|
-| `/usr/local/bin` | `waxwingd`, `waxwing`, `waxwing-session` |
+| `/usr/local/bin` | `waxwingd`, `waxwing`, `waxwing-session`, `waxwing-greeter` |
 | `/usr/local/share/waxwing` | the bar and panels, templates, wallpapers |
 | `/usr/local/share/fonts/waxwing` | the fonts |
 | `/usr/local/lib/systemd/user` | the services, they only run in a Waxwing session |

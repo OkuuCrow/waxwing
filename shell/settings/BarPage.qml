@@ -14,9 +14,21 @@ Column {
         return all.length > 1 ? all : [];
     }
 
+    PictureChoice {
+        width: parent.width
+        setting: "bar.style"
+        across: 4
+        shape: 0.42
+        picture: MiniDesktop {
+            property string value: ""
+            property bool busy: false
+            look: ({ "bar.style": value })
+        }
+    }
     SettingLines {
         width: parent.width
         page: "Bar"
+        without: ["bar.style"]
     }
 
     Section {

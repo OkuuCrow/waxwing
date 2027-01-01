@@ -158,7 +158,8 @@ pub fn connect(id: &str) -> Result<String, String> {
     Ok(app["note"].as_str().unwrap_or("Connected.").to_string())
 }
 
-fn insert(text: &str, line: &str, step: &Value) -> String {
+/// Puts a line in a settings file, in the right section.
+pub fn insert(text: &str, line: &str, step: &Value) -> String {
     let mut lines: Vec<String> = text.lines().map(String::from).collect();
     // Swap out a line that's already setting this, like color_theme = "Default".
     if let Some(start) = step["set"].as_str() {

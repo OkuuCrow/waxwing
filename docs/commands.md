@@ -62,10 +62,12 @@ Every setting is listed in [settings.md](settings.md). How to write values:
 | `waxwing keys` | Shows every keyboard shortcut. |
 | `waxwing pin <number>` | Opens a pinned app, counted from the left. |
 | `waxwing edit-bar` | Lets you drag things around on the bar. |
+| `waxwing edit-desktop` | Lets you add things to the desktop and drag them around. |
 | `waxwing dnd on` | Turns on Do Not Disturb. Also `off`, `toggle` and `status`. |
 
 The panels are `calendar`, `system`, `quick`, `notifications`, `wallpaper`,
-`tray` and `media`. Plugins can add more.
+`tray`, `media`, `capture`, `notes`, `updates`, `drives`, `phone`, `arrangements`
+`screentime`, `todo`, `weather`, `focus` and `battery`. Plugins can add more.
 
 ## Locking and power
 
@@ -121,9 +123,26 @@ waxwing set colour.source palette
 | `waxwing scratchpad send` | Hides the window you're using. |
 | `waxwing scratchpad toggle` | Brings it back, or hides it again. |
 | `waxwing workspace name <text>` | Names this workspace. Use `""` to take the name away. |
-| `waxwing screenshot area` | Also `screen` and `window`. |
+| `waxwing workspace save <name>` | Remembers the apps here and how they're lined up. |
+| `waxwing workspace open <name>` | Opens them again on a new workspace. Also `list` and `delete`. |
+| `waxwing reopen` | Opens the app you closed last. |
+| `waxwing sticky` | Keeps this window on every workspace. Run it again to stop. |
+| `waxwing game on` | Turns off animations and notifications and keeps the screen on. Also `off` and `toggle`. |
 | `waxwing terminal [command]` | Opens a terminal. Without a command, this works even when Waxwing is stopped. |
 | `waxwing files` | Opens your home folder. |
+
+## Capture
+
+| Command | What it does |
+|---|---|
+| `waxwing screenshot area` | Also `screen` and `window`. |
+| `waxwing annotate <file>` | Opens a picture so you can draw on it. |
+| `waxwing record area` | Also `screen` and `gif`. Run it again to stop, or use `stop`. |
+| `waxwing copy-text` | Drag over text you can't select, and it's copied. |
+| `waxwing read-code` | Drag over a QR code, and what's in it is copied. |
+| `waxwing ruler` | Drag to measure something. |
+
+Recording, text and codes need a few extra programs. `waxwing doctor` tells you which.
 
 ## Clipboard
 
@@ -137,6 +156,14 @@ waxwing set colour.source palette
 Passwords copied from a password manager are never saved, as long as the
 password manager marks them.
 
+## The computer
+
+| Command | What it does |
+|---|---|
+| `waxwing updates` | Lists what can be updated and the command for it. It installs nothing. |
+| `waxwing hotspot on` | Shares your internet over Wi-Fi and prints the password. Also `off`. |
+| `waxwing keyboard` | Shows or hides the on-screen keyboard. |
+
 ## Calendar and timers
 
 | Command | What it does |
@@ -145,8 +172,30 @@ password manager marks them.
 | `waxwing calendar list` | Shows the next 7 days. Change that with `--days 30`. |
 | `waxwing calendar jump <words>` | Tells you the date of something like `next friday`. |
 | `waxwing timer <minutes> [name]` | Starts a timer. |
-| `waxwing focus` | Starts the focus timer. |
+| `waxwing focus` | Lights a focus candle. `skip` goes on to the next part, and `stats` shows your week. |
+| `waxwing break` | Look away from the screen for a moment. |
 | `waxwing timer-stop` | Stops the timer. |
+
+## Every day
+
+| Command | What it does |
+|---|---|
+| `waxwing todo add <words>` | Like `waxwing todo add essay friday 5pm`. End with ` !` if it's important. |
+| `waxwing todo list` | Shows the list with numbers. |
+| `waxwing todo done <number>` | Finishes one. Again to take that back. Also `delete`, and `clear` for everything that's done. |
+| `waxwing weather` | Shows the forecast. |
+| `waxwing weather set <place>` | Turns it on for a place. It uses the first one it finds and says which. Also `off`. |
+| `waxwing backup save <file>` | Puts your settings, notes, lists, looks, plugins and calendars in one file. |
+| `waxwing backup restore <file>` | Puts them back. What you have now is saved first. Only open backups you made. |
+| `waxwing cursor list` | Your mouse cursors. The one with a star is in use. |
+| `waxwing cursor use <name>` | Use one of them. |
+| `waxwing cursor find <words>` | Looks in the KDE Store. |
+| `waxwing cursor get <number> [file]` | Downloads one and uses it. A store.kde.org link works too. |
+| `waxwing cursor import <file>` | The same with a file you have. |
+| `waxwing cursor remove <name>` | Deletes one that came from the store or a file. |
+| `waxwing icons list` | The same commands for app icons: `use`, `find`, `get`, `import` and `remove`. |
+| `waxwing bird spin on` | The 3D bird. Also `off`. |
+| `waxwing bird wear scarf` | Also `auto`, `none`, `bowtie`, `glasses`, `headphones`, `party`, `santa`, `crown` and `flower`. |
 
 ## Looks
 
@@ -157,6 +206,9 @@ A look is one `.waxwing` file with your colours, layout and wallpaper.
 | `waxwing look save <file>` | Saves your look. |
 | `waxwing look show <file>` | Shows what a look would change. |
 | `waxwing look apply <file>` | Uses a look. |
+| `waxwing look list` | Lists the ones that come with Waxwing. |
+| `waxwing look use bonfire` | Uses one of those. It keeps your colours, wallpaper and widgets. |
+| `waxwing look surprise` | Rolls the dice for everything that's only for fun. |
 | `waxwing look undo` | Goes back to how it was before the last look. |
 
 ## Plugins

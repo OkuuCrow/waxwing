@@ -35,24 +35,59 @@ Panel {
         Row {
             width: parent.width
             spacing: Theme.s3
-            Rectangle {
-                width: 84
+            Item {
+                id: sleeve
+                readonly property bool record: Theme.lively > 0
+                width: 84 + (record ? 34 : 0)
                 height: 84
-                radius: Theme.radiusField
-                color: Theme.raised
-                clip: true
-                Icon { visible: cover.status !== Image.Ready; anchors.centerIn: parent; name: "headphones"; size: 28; color: Theme.inkSoft }
-                Image {
-                    id: cover
-                    anchors.fill: parent
-                    source: panel.player?.trackArtUrl ?? ""
-                    sourceSize: Qt.size(168, 168)
-                    fillMode: Image.PreserveAspectCrop
-                    asynchronous: true
+                // A record that slides out of its sleeve and turns while it plays.
+                Rectangle {
+                    id: disc
+                    visible: sleeve.record
+                    readonly property bool out: panel.player?.isPlaying ?? false
+                    width: 78
+                    height: 78
+                    y: 3
+                    radius: 39
+                    x: out ? 38 : 4
+                    color: "#17161a"
+                    Behavior on x { NumberAnimation { duration: Theme.ms(520); easing.type: Theme.curve; easing.overshoot: 1.2 } }
+                    NumberAnimation on rotation {
+                        running: disc.visible && panel.wanted && !Theme.still
+                        paused: running && !disc.out
+                        from: 0
+                        to: 360
+                        duration: 3600
+                        loops: Animation.Infinite
+                    }
+                    Repeater {
+                        model: 3
+                        Rectangle { required property int index; anchors.centerIn: parent; width: 66 - index * 11; height: width; radius: width / 2; color: "transparent"; border.width: 1; border.color: "#2c2a31" }
+                    }
+                    Rectangle { anchors.centerIn: parent; width: 28; height: 28; radius: 14; color: Theme.tip }
+                    // A bit of shine, so you can see it turn.
+                    Rectangle { x: 38; y: 5; width: 2; height: 20; radius: 1; color: "#4a4752" }
+                    Rectangle { x: 38; y: 53; width: 2; height: 20; radius: 1; color: "#4a4752" }
+                }
+                Rectangle {
+                    width: 84
+                    height: 84
+                    radius: Theme.radiusField
+                    color: Theme.raised
+                    clip: true
+                    Icon { visible: cover.status !== Image.Ready; anchors.centerIn: parent; name: "headphones"; size: 28; color: Theme.hue(4) }
+                    Image {
+                        id: cover
+                        anchors.fill: parent
+                        source: panel.player?.trackArtUrl ?? ""
+                        sourceSize: Qt.size(168, 168)
+                        fillMode: Image.PreserveAspectCrop
+                        asynchronous: true
+                    }
                 }
             }
             Column {
-                width: parent.width - 84 - Theme.s3
+                width: parent.width - sleeve.width - Theme.s3
                 spacing: 2
                 Label { width: parent.width; text: panel.player?.trackTitle || qsTr("Nothing playing."); bold: true; wrapMode: Text.WordWrap; maximumLineCount: 2 }
                 Label { width: parent.width; text: panel.player?.trackArtist ?? ""; soft: true }
@@ -78,7 +113,7 @@ Panel {
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: Theme.s2
             IconButton { icon: "previous"; label: qsTr("Previous"); enabled: panel.player?.canGoPrevious ?? false; onClicked: panel.player.previous() }
-            IconButton { icon: panel.player?.isPlaying ? "pause" : "play"; label: panel.player?.isPlaying ? qsTr("Pause") : qsTr("Play"); enabled: panel.player?.canTogglePlaying ?? false; onClicked: panel.player.togglePlaying() }
+            Btn { primary: true; icon: panel.player?.isPlaying ? "pause" : "play"; Accessible.name: panel.player?.isPlaying ? qsTr("Pause") : qsTr("Play"); enabled: panel.player?.canTogglePlaying ?? false; onClicked: panel.player.togglePlaying() }
             IconButton { icon: "next"; label: qsTr("Next"); enabled: panel.player?.canGoNext ?? false; onClicked: panel.player.next() }
         }
     }

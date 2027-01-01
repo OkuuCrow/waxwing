@@ -16,7 +16,23 @@ Panel {
     panelWidth: Math.round(380 * Math.max(1, Theme.scale * 0.92))
     // Which list is open: "", "wifi", "bluetooth", "speaker", "mic" or "apps"
     property string list: ""
-    onOpened: list = ""
+    // true or false, or null when this battery can't do it
+    property var chargeLimit: null
+    property bool starting: false
+    onOpened: {
+        list = "";
+        Daemon.ask("charge_limit", {}, answer => chargeLimit = answer);
+    }
+    function switchHotspot() {
+        if (starting)
+            return;
+        starting = Daemon.hotspot === null;
+        Daemon.ask("hotspot", { on: starting }, (answer, error) => {
+            starting = false;
+            if (error)
+                Daemon.happened("error", { text: error });
+        });
+    }
     function flip(name) {
         list = list === name ? "" : name;
     }
@@ -42,6 +58,7 @@ Panel {
             QuickRow {
                 visible: panel.wifi !== null
                 icon: panel.network ? "wifi" : "wifi-off"
+                tint: panel.network ? Theme.hue(3) : Theme.inkSoft
                 title: qsTr("Wi-Fi")
                 detail: !Networking.wifiEnabled ? qsTr("Off") : panel.network ? panel.network.name : qsTr("Not connected")
                 open_: panel.list === "wifi"
@@ -67,6 +84,7 @@ Panel {
             QuickRow {
                 visible: panel.adapter !== null
                 icon: panel.adapter?.enabled ? "bluetooth" : "bluetooth-off"
+                tint: panel.adapter?.enabled ? Theme.hue(3) : Theme.inkSoft
                 title: qsTr("Bluetooth")
                 detail: {
                     if (!panel.adapter?.enabled)
@@ -130,7 +148,7 @@ Panel {
                 visible: Daemon.brightness !== null
                 width: parent.width
                 height: Theme.control
-                Icon { id: sun; x: Theme.s2 + 2; name: "brightness"; color: Theme.inkSoft; anchors.verticalCenter: parent.verticalCenter }
+                Icon { id: sun; x: Theme.s2 + 2; name: "brightness"; color: Theme.hue(1); anchors.verticalCenter: parent.verticalCenter }
                 Slider {
                     anchors { left: sun.right; leftMargin: Theme.s3; right: parent.right; rightMargin: Theme.control + 4; verticalCenter: parent.verticalCenter }
                     label: qsTr("Brightness")
@@ -149,24 +167,39 @@ Panel {
             Grid {
                 width: parent.width
                 columns: 2
-                columnSpacing: Theme.s1
-                rowSpacing: Theme.s1
+                columnSpacing: Theme.s2
+                rowSpacing: Theme.s2
                 Repeater {
                     model: [
                         { icon: Shell.dnd ? "bell-off" : "bell", text: qsTr("Do Not Disturb"), on: Config.v["notifications.dnd"], run: () => Daemon.set("notifications.dnd", !Config.v["notifications.dnd"]) },
                         { icon: "moon", text: qsTr("Dark mode"), on: Theme.dark, run: () => Daemon.set("colour.mode", Theme.dark ? "light" : "dark") },
                         { icon: "nightlight", text: qsTr("Night light"), on: Daemon.nightlight, run: () => Daemon.ask("nightlight") },
-                        { icon: "coffee", text: qsTr("Keep awake"), on: Daemon.caffeine, run: () => Daemon.ask("caffeine") }
-                    ]
+                        { icon: "coffee", text: qsTr("Keep awake"), on: Daemon.caffeine, run: () => Daemon.ask("caffeine") },
+                        { icon: "game", text: qsTr("Game mode"), on: Daemon.gameMode, run: () => Shell.toggleGameMode() },
+                        { icon: "keyboard", text: qsTr("Screen keyboard"), on: Daemon.keyboard, run: () => Daemon.ask("keyboard") }
+                    ].concat(panel.wifi ? [{ icon: "wifi", text: panel.starting ? qsTr("Starting...") : qsTr("Hotspot"), on: Daemon.hotspot !== null, run: () => panel.switchHotspot() }] : [])
+                    .concat(panel.chargeLimit !== null ? [{ icon: "battery", text: qsTr("Stop at 80%"), on: panel.chargeLimit, run: () => Daemon.ask("charge_limit", { on: !panel.chargeLimit }, answer => panel.chargeLimit = answer ?? panel.chargeLimit) }] : [])
                     QuickSwitch {
                         required property var modelData
-                        width: (parent.width - Theme.s1) / 2
+                        required property int index
+                        hue: [1, 4, 1, 2, 0, 3, 3, 2][index] ?? 2
+                        width: (parent.width - Theme.s2) / 2
                         icon: modelData.icon
                         text: modelData.text
                         on: modelData.on ?? false
                         onClicked: modelData.run()
                     }
                 }
+            }
+            // ---- How to join the hotspot
+            Column {
+                visible: Daemon.hotspot !== null
+                width: parent.width
+                spacing: Theme.s2
+                topPadding: Theme.s2
+                bottomPadding: Theme.s2
+                QrCode { anchors.horizontalCenter: parent.horizontalCenter; rows: Daemon.hotspot?.code ?? [] }
+                Label { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: qsTr("Hotspot %1, password %2").arg(Daemon.hotspot?.name ?? "").arg(Daemon.hotspot?.password ?? "") }
             }
             Choice {
                 visible: Daemon.powerProfiles && (UPower.displayDevice?.isLaptopBattery ?? false)
@@ -200,7 +233,7 @@ Panel {
                 }
                 Row {
                     anchors { right: parent.right; bottom: parent.bottom }
-                    IconButton { icon: "screenshot"; label: qsTr("Take a screenshot"); onClicked: { Shell.panel = ""; shot.restart(); } }
+                    IconButton { icon: "screenshot"; label: qsTr("Capture the screen"); onClicked: Shell.openPanel("capture") }
                     IconButton { icon: "settings"; label: qsTr("Settings"); onClicked: { Shell.panel = ""; Quickshell.execDetached(["waxwing", "settings"]); } }
                     IconButton { icon: "lock"; label: qsTr("Lock"); onClicked: { Shell.panel = ""; Daemon.ask("lock"); } }
                     IconButton { icon: "power"; label: qsTr("Shut down, restart, log out"); onClicked: { Shell.panel = ""; Shell.powerMenu = true; } }
@@ -208,6 +241,4 @@ Panel {
             }
         }
     }
-    // Wait for the panel to close, so it isn't in the picture.
-    Timer { id: shot; interval: 250; onTriggered: Daemon.ask("screenshot", { what: "area" }) }
 }

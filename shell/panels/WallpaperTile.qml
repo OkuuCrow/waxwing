@@ -30,6 +30,10 @@ Item {
         });
     }
 
+    scale: mouse.pressed ? 0.95 : mouse.containsMouse || selected ? 1.04 : 1
+    z: scale > 1 ? 1 : 0
+    Behavior on scale { NumberAnimation { duration: Theme.quick; easing.type: Theme.curve; easing.overshoot: 3 } }
+
     ClippingRectangle {
         id: frame
         width: parent.width - Theme.s2

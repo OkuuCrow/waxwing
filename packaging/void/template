@@ -3,18 +3,18 @@
 # Also needed there: ln -s waxwing srcpkgs/waxwing-wallpapers
 #                    ln -s waxwing srcpkgs/waxwing-doc
 pkgname=waxwing
-version=0.1.0
+version=0.6.0
 revision=1
 hostmakedepends="cargo rust"
 depends="dbus elogind glib hicolor-icon-theme niri>=26.04 qt6-declarative
- qt6-svg quickshell>=0.3.0 swaybg wireplumber wl-clipboard xdg-utils
+ qt6-svg quickshell>=0.3.0 wireplumber wl-clipboard xdg-utils
  waxwing-wallpapers>=${version}_${revision}"
 short_desc="Desktop environment built on the niri window manager"
 maintainer="Jacob Holby <OkuuCrow@users.noreply.github.com>"
 license="GPL-3.0-or-later, CC-BY-SA-4.0, OFL-1.1"
 homepage="https://github.com/OkuuCrow/waxwing"
 distfiles="https://github.com/OkuuCrow/waxwing/archive/refs/tags/v${version}.tar.gz"
-# Run "xgensum -i waxwing" once version 0.1.0 is tagged.
+# Run "xgensum -i waxwing" once version 0.6.0 is tagged.
 checksum=0000000000000000000000000000000000000000000000000000000000000000
 conf_files="/etc/pam.d/waxwing"
 

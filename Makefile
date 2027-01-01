@@ -85,11 +85,24 @@ install: check-pam
 	$(INSTALL) -Dm755 $(OUT)/waxwingd "$(D)$(BINDIR)/waxwingd"
 	$(INSTALL) -Dm755 $(OUT)/waxwing "$(D)$(BINDIR)/waxwing"
 	$(INSTALL) -Dm755 session/waxwing-session "$(D)$(BINDIR)/waxwing-session"
+	# The login screen is only used if you set it up, see docs/login-screen.md.
+	$(INSTALL) -Dm755 session/greeter/waxwing-greeter "$(D)$(BINDIR)/waxwing-greeter"
+	$(INSTALL) -Dm644 session/greeter/niri.kdl "$(D)$(SHAREDIR)/greeter/niri.kdl"
+	$(INSTALL) -Dm644 session/greeter/config.toml "$(D)$(SHAREDIR)/greeter/config.toml"
 
 	$(call copy_tree,shell,$(SHAREDIR)/shell)
 	$(call copy_tree,data,$(SHAREDIR)/data)
 	$(call copy_tree,assets/logo,$(SHAREDIR)/assets/logo)
 	$(call copy_tree,assets/icons,$(SHAREDIR)/assets/icons)
+	$(call copy_tree,assets/shaders,$(SHAREDIR)/assets/shaders)
+	$(call copy_tree,assets/bird3d,$(SHAREDIR)/assets/bird3d)
+	$(call copy_tree,assets/sounds,$(SHAREDIR)/assets/sounds)
+	$(call copy_tree,assets/cursors/Waxwing,$(DATADIR)/icons/Waxwing)
+	$(call copy_tree,assets/cursors/Waxwing-Light,$(DATADIR)/icons/Waxwing-Light)
+	# Apps ask for cursors by many names, so the others become links.
+	while read -r other name; do \
+		for theme in Waxwing Waxwing-Light; do ln -sf "$$name" "$(D)$(DATADIR)/icons/$$theme/cursors/$$other" || exit 1; done; \
+	done < assets/cursors/aliases
 	$(INSTALL) -Dm644 session/nvidia/50-waxwing-niri.json "$(D)$(SHAREDIR)/nvidia/50-waxwing-niri.json"
 
 	for font in assets/fonts/*.ttf; do \
@@ -103,6 +116,7 @@ install: check-pam
 
 	$(call with_paths,session/waxwing.desktop,$(SESSIONDIR)/waxwing.desktop,644)
 	$(INSTALL) -Dm644 session/waxwing-settings.desktop "$(D)$(DATADIR)/applications/waxwing-settings.desktop"
+	$(INSTALL) -Dm644 session/waxwing-annotate.desktop "$(D)$(DATADIR)/applications/waxwing-annotate.desktop"
 	if [ "$(PAM)" != none ]; then $(INSTALL) -Dm644 "session/pam/$(PAM)" "$(D)$(PAMDIR)/waxwing"; fi
 
 ifeq ($(SYSTEMD),yes)
@@ -132,10 +146,11 @@ endif
 
 # Only removes Waxwing's own files and folders. Settings in your home stay.
 uninstall:
-	rm -f "$(D)$(BINDIR)/waxwingd" "$(D)$(BINDIR)/waxwing" "$(D)$(BINDIR)/waxwing-session"
+	rm -f "$(D)$(BINDIR)/waxwingd" "$(D)$(BINDIR)/waxwing" "$(D)$(BINDIR)/waxwing-session" "$(D)$(BINDIR)/waxwing-greeter"
 	rm -rf "$(D)$(SHAREDIR)" "$(D)$(FONTDIR)" "$(D)$(DOCDIR)"
+	rm -rf "$(D)$(DATADIR)/icons/Waxwing" "$(D)$(DATADIR)/icons/Waxwing-Light"
 	rm -f "$(D)$(ICONDIR)/scalable/apps/waxwing.svg" "$(D)$(ICONDIR)/symbolic/apps/waxwing-symbolic.svg"
-	rm -f "$(D)$(SESSIONDIR)/waxwing.desktop" "$(D)$(DATADIR)/applications/waxwing-settings.desktop"
+	rm -f "$(D)$(SESSIONDIR)/waxwing.desktop" "$(D)$(DATADIR)/applications/waxwing-settings.desktop" "$(D)$(DATADIR)/applications/waxwing-annotate.desktop"
 	rm -f "$(D)$(PAMDIR)/waxwing"
 	rm -f "$(D)$(UNITDIR)/waxwing.target" "$(D)$(UNITDIR)/waxwingd.service"
 	rm -f "$(D)$(UNITDIR)/waxwing-shell.service" "$(D)$(UNITDIR)/waxwing-cleanup.service"

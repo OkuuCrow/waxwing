@@ -60,7 +60,7 @@ check_missing() {
     fi
 }
 
-unset_line="unset-environment NIRI_CONFIG WAXWING_SESSION"
+unset_line="unset-environment NIRI_CONFIG WAXWING_SESSION XCURSOR_PATH"
 our_config="config=$work/home/my-config/waxwing/niri/config.kdl"
 
 run "$work/with-systemd"

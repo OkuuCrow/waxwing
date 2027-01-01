@@ -42,19 +42,16 @@ Column {
     Row {
         spacing: Theme.s3
         bottomPadding: Theme.s4
-        Image {
-            width: 96
-            height: 96
-            sourceSize: Qt.size(192, 192)
-            source: "file://" + Quickshell.shellPath("../assets/logo/waxwing-icon.svg")
+        Waxwing {
+            size: Math.round(150 * Theme.scale)
             Accessible.role: Accessible.Graphic
             Accessible.name: qsTr("The Waxwing logo, a bird with a candle flame for a crest")
             MouseArea { anchors.fill: parent; onClicked: page.poke() }
         }
         Image {
             anchors.verticalCenter: parent.verticalCenter
-            height: 62
-            width: Math.round(height * 1218 / 390)
+            height: Math.round(130 * Theme.scale)
+            width: Math.round(height * 1218 / 584)
             sourceSize: Qt.size(width * 2, height * 2)
             source: "file://" + Quickshell.shellPath("../assets/logo/waxwing-wordmark.svg")
             transformOrigin: Item.BottomLeft
@@ -82,7 +79,7 @@ Column {
     }
     Fact { name: qsTr("Compositor"); value: qsTr("niri, by Ivan Molodetskikh and contributors. Waxwing is not an official niri project.") }
     Fact { name: qsTr("Shell toolkit"); value: qsTr("Quickshell, by outfoxxed and contributors.") }
-    Fact { name: qsTr("Logo"); value: qsTr("The flame and the candle are adapted from the niri logo, CC BY-SA 4.0. The lettering is Cherry Bomb One, SIL Open Font License.") }
+    Fact { name: qsTr("Logo"); value: qsTr("The flame and the candle are adapted from the niri logo, CC BY-SA 4.0. The lettering is Cherry Bomb One, SIL Open Font License. The 3D bird was made for Waxwing.") }
     Fact { name: qsTr("Fonts"); value: qsTr("Atkinson Hyperlegible Next and Mono, by the Braille Institute, SIL Open Font License.") }
 
     Section {

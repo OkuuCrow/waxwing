@@ -2,7 +2,7 @@
 
 pkgbase=waxwing
 pkgname=(waxwing waxwing-wallpapers waxwing-doc)
-pkgver=0.1.0
+pkgver=0.6.0
 pkgrel=1
 pkgdesc="Desktop environment built on the niri window manager"
 arch=(x86_64 aarch64)
@@ -45,7 +45,6 @@ package_waxwing() {
         qt6-declarative
         qt6-svg
         'quickshell>=0.3.0'
-        swaybg
         wireplumber
         wl-clipboard
         xdg-utils
@@ -62,7 +61,9 @@ package_waxwing() {
         'brightnessctl: screen brightness keys'
         'ddcutil: brightness of external monitors'
         'gammastep: warmer colours at night'
-        'curl: online calendars'
+        'curl: online calendars, the forecast, cursors and icons from the KDE Store'
+        'unzip: cursor and icon themes that come as a .zip'
+        'cava: bars that dance to the music'
         'networkmanager: Wi-Fi in quick settings'
         'bluez: Bluetooth in quick settings'
         'upower: battery'
@@ -70,7 +71,17 @@ package_waxwing() {
         'pipewire-pulse: sound in most apps'
         'qt6-imageformats: WebP wallpapers'
         'foot: the default terminal'
+        'swaybg: another way to show wallpapers'
         'qt6ct: wallpaper colours in Qt apps'
+        'grim: reading text and codes on the screen'
+        'slurp: picking an area to record or read'
+        'wf-recorder: screen recording'
+        'ffmpeg: recording GIFs'
+        'tesseract: copying text from the screen'
+        'zbar: reading QR codes'
+        'udisks2: USB sticks'
+        'kdeconnect: your phone'
+        'greetd: the login screen'
     )
     backup=(etc/pam.d/waxwing)
 

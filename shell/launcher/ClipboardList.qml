@@ -110,6 +110,10 @@ Column {
             onPin: root.pin(entry)
             onForget: root.forget(entry)
             onOpen: root.open(entry)
+            onReadCode: {
+                Daemon.ask("capture.code", { path: entry.path }, Shell.sayCopied);
+                root.done();
+            }
         }
     }
     Empty {

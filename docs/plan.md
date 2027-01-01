@@ -13,26 +13,35 @@ thing is different, and why.
   use the scratchpad and goes away when it's empty. You can still scroll to it with
   the keyboard, but the bar doesn't show it.
 - **The default wallpaper isn't rowan berries.** I couldn't find a photo with a
-  licence I could check. The default is snowy pines by Jan Makovecki. The
+  licence I could check. The default is an autumn path by the5heepdev. The
   prompt said to ask, so if you have a berry photo, put it in `data/wallpapers`,
   add it to `credits.json`, and change the file name in `standard` in `crates/waxwingd/src/wallpaper.rs`.
-- **Other programs do some of the work.** Wallpapers use `awww` or `swaybg`,
-  night light uses `gammastep`, and the clipboard uses `wl-clipboard`.
+- **It isn't quiet anymore.** The prompt asked for one colour on small things and
+  short animations. Jacob wanted it to be more fun, so since 0.3 the bar drips, things
+  bounce and icons have colours. Since 0.5 the drips and moving flames are off at first. The look
+  called Quiet goes back even further.
+- **Still niri, not Hyprland.** We looked at it again for 0.3. See the design log.
+- **The logo isn't only the four files from the prompt anymore.** It was drawn again for 0.4 with
+  real feathers, and there's a 3D one.
+- **The 3D bird isn't live 3D.** It's 96 pictures made ahead of time. Real 3D would need QtQuick3D,
+  which is a big extra package and keeps the graphics card awake for one small bird.
+- **Other programs do some of the work.** Night light
+  uses `gammastep`, the clipboard uses `wl-clipboard`, and the dancing bars use `cava`.
 - **No currency conversion.** It needs a server, and nothing in Waxwing
   goes online unless you turn it on.
-- **There's no battery hook.** The other hooks from the prompt are there.
+- **The charge limit has no number.** UPower only lets us turn the laptop's own
+  limit on or off, which is around 80%. Anything else needs root.
+- **Saved workspaces only know the apps.** Not the file or page that was open.
+- **The updates widget never installs by itself.** It opens a terminal with the command.
+- **Phone, drives and recording use other programs**: KDE Connect, udisks2 and
+  wf-recorder.
 
 ## Not built yet
 
-These were marked "soon after" or "later" in the prompt:
+Everything the prompt marked "soon after" is here now. These are left:
 
-- the login screen (greetd)
-- drawing on screenshots, screen recording, copying text from pictures
-- saving and reopening a group of windows
-- an updates widget, phone link, removable drives, quick notes, on-screen keyboard
-- hotspot, Wi-Fi QR codes, battery charge limit
-- game mode, picture-in-picture memory
-- desktop widgets
+- a shared clipboard between computers
+- translating text from the screen
 - translations. All text goes through `qsTr()`, so it's ready for them, but
   there are no language files and nothing loads them.
 

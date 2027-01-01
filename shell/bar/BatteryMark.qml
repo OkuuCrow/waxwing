@@ -12,7 +12,7 @@ Row {
     Rectangle {
         width: 22
         height: 12
-        radius: 3
+        radius: 4
         color: "transparent"
         border.width: 1.5
         border.color: mark.low ? Theme.tail : Theme.ink
@@ -22,8 +22,9 @@ Row {
             y: 3
             height: parent.height - 6
             width: Math.max(1, (parent.width - 6) * mark.percent / 100)
-            radius: 1
-            color: mark.low ? Theme.tail : Theme.ink
+            radius: 1.5
+            color: mark.low ? Theme.tail : Theme.lively === 0 ? Theme.ink : Theme.good
+            Behavior on width { NumberAnimation { duration: Theme.ms(600); easing.type: Easing.OutCubic } }
         }
     }
     Icon {

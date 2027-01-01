@@ -3,7 +3,6 @@
 
 import QtQuick
 import Quickshell
-import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Widgets
 import qs.tokens
@@ -14,7 +13,6 @@ PanelWindow {
     property string path: ""
     property bool open: false
     property string where: ""
-    property string editor: ""          // satty or swappy, if one is installed
     property string done: ""            // like "Copied"
 
     screen: Quickshell.screens.find(s => s.name === where) ?? Quickshell.screens[0]
@@ -37,15 +35,10 @@ PanelWindow {
             window.path = data.path;
             window.where = Shell.focusedScreen();
             window.done = "";
-            find.running = true;
             window.open = true;
             clock.restart();
+            Sounds.play("shutter");
         }
-    }
-    Process {
-        id: find
-        command: ["sh", "-c", "command -v satty || command -v swappy"]
-        stdout: StdioCollector { onStreamFinished: window.editor = text.trim() }
     }
     Timer {
         id: clock
@@ -69,8 +62,7 @@ PanelWindow {
         finish(qsTr("Copied."));
     }
     function edit() {
-        const satty = editor.endsWith("satty");
-        Quickshell.execDetached([editor, satty ? "--filename" : "-f", path]);
+        Quickshell.execDetached(["waxwing", "annotate", path]);
         open = false;
     }
     function remove() {
@@ -87,12 +79,18 @@ PanelWindow {
         height: content.height + Theme.s2 * 2
         opacity: window.open ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: window.open ? Theme.open : Theme.close; easing.type: Easing.OutCubic } }
+        // Lands like a photo thrown on a table.
+        readonly property bool up: window.open && Theme.playful
+        scale: up || !Theme.playful ? 1 : 1.25
+        rotation: up ? -1.5 : Theme.playful ? 9 : 0
+        Behavior on scale { NumberAnimation { duration: Theme.ms(320); easing.type: Theme.curve; easing.overshoot: 1.4 } }
+        Behavior on rotation { NumberAnimation { duration: Theme.ms(420); easing.type: Theme.curve; easing.overshoot: 2 } }
 
         Shadow { size: 12 }
         Rectangle {
             anchors.fill: parent
             radius: Theme.radiusPanel
-            color: Theme.ground
+            color: Theme.plate
             border.width: 1
             border.color: Theme.line
         }
@@ -126,13 +124,12 @@ PanelWindow {
                     Drag.supportedActions: Qt.CopyAction
                     Drag.imageSource: picture.source
                     Drag.imageSourceSize: Qt.size(160, 90)
-                    Drag.onDragStarted: console.log("DRAG started")
-                    Drag.onDragFinished: action => { console.log("DRAG fin", action);
+                    Drag.onDragFinished: action => {
                         if (action !== Qt.IgnoreAction)
                             window.open = false;
                     }
                 }
-                DragHandler { id: drag; target: null; onActiveChanged: console.log("DRAG", active) }
+                DragHandler { id: drag; target: null }
                 TapHandler {
                     onTapped: {
                         Daemon.ask("open", { path: window.path });
@@ -153,7 +150,7 @@ PanelWindow {
                     visible: window.done === ""
                     anchors.horizontalCenter: parent.horizontalCenter
                     Btn { flat: true; text: qsTr("Copy"); onClicked: window.copy() }
-                    Btn { flat: true; text: qsTr("Edit"); visible: window.editor !== ""; onClicked: window.edit() }
+                    Btn { flat: true; text: qsTr("Edit"); onClicked: window.edit() }
                     Btn {
                         flat: true
                         text: qsTr("Show in folder")

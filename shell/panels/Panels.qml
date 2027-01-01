@@ -19,7 +19,18 @@ Scope {
             { name: "notifications", file: "NotificationPanel.qml" },
             { name: "wallpaper", file: "WallpaperPanel.qml" },
             { name: "tray", file: "TrayPanel.qml" },
-            { name: "media", file: "MediaPanel.qml" }
+            { name: "media", file: "MediaPanel.qml" },
+            { name: "capture", file: "CapturePanel.qml" },
+            { name: "notes", file: "NotesPanel.qml" },
+            { name: "updates", file: "UpdatesPanel.qml" },
+            { name: "drives", file: "DrivesPanel.qml" },
+            { name: "phone", file: "PhonePanel.qml" },
+            { name: "arrangements", file: "ArrangementsPanel.qml" },
+            { name: "screentime", file: "ScreenTimePanel.qml" },
+            { name: "todo", file: "TodoPanel.qml" },
+            { name: "weather", file: "WeatherPanel.qml" },
+            { name: "focus", file: "FocusPanel.qml" },
+            { name: "battery", file: "BatteryPanel.qml" }
         ].concat(pluginPanels)
         Scope {
             id: slot

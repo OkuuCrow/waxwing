@@ -16,7 +16,6 @@ a bug.
 | Qt 6 with QtQuick and SVG | Quickshell is built on it. The icons are SVG files. |
 | PAM | Checks your password on the lock screen. Every normal distro has it. |
 | D-Bus | How programs talk to each other. Also used to clean up at logout. |
-| swaybg, awww or swww | Shows the wallpaper. One is enough. awww fades between pictures. |
 | wl-clipboard | Clipboard history. |
 | WirePlumber | Volume keys, through its `wpctl` command. |
 | gsettings (part of GLib) | Tells apps if you want light or dark. |
@@ -36,14 +35,28 @@ a bug.
 | brightnessctl | Screen brightness on laptops. |
 | ddcutil | Brightness of external monitors. |
 | gammastep | Warmer colours at night. |
-| curl | Downloads online calendars. Not used until you add one. |
+| curl | Online calendars, the forecast, and cursors and icons from the KDE Store. Not used until you turn one on. |
+| cava | Bars that dance to the music. The package is called `cava` on Debian and Ubuntu. We didn't check the names on other distros. |
+| unzip | Cursor and icon themes that come as a .zip. |
+| tar | Backups, and cursor and icon themes. Every distro has it already. |
 | NetworkManager | The Wi-Fi list. |
 | BlueZ | The Bluetooth list. |
 | UPower | Battery level. |
 | power-profiles-daemon, or tuned-ppd | Power saver and performance modes. |
 | pipewire-pulse | Sound in most apps. |
 | polkit | Asks for your password when an app needs it. |
-| qt6ct | Wallpaper colours in Qt apps. |
+| swaybg, awww or swww | Only if you want one of them to show the wallpaper instead of Waxwing. |
+| slurp | Picking an area to record or read. |
+| grim | Reading text and QR codes on the screen. |
+| wf-recorder | Recording the screen. |
+| ffmpeg | Turning a recording into a GIF. |
+| tesseract | Copying text from the screen. Each language is its own package. |
+| zbar | Reading QR codes. |
+| udisks2 | Opening and ejecting USB sticks. |
+| KDE Connect | Your phone. |
+| wvkbd or squeekboard | The on-screen keyboard. |
+| greetd | Only for [our login screen](login-screen.md). |
+| qt6ct | Wallpaper colours and your icon theme in Qt apps. |
 | Qt image formats | Wallpapers in WebP format. |
 | NVIDIA driver | GPU readings on NVIDIA cards. We look for it while running, so the package doesn't need it. |
 
@@ -73,6 +86,14 @@ a bug.
 | polkit | `polkitd` | `polkit` | `polkit` | `polkit` | `polkit` | `sys-auth/polkit` | `polkit` |
 | pipewire-pulse | `pipewire-pulse` | `pipewire-pulseaudio` | `pipewire-pulseaudio` | `pipewire-pulse` | `pipewire` | `media-video/pipewire` | `pipewire-pulse` |
 | qt6ct | `qt6ct` | `qt6ct` | `qt6ct` | `qt6ct` | `qt6ct` | `gui-apps/qt6ct` | `qt6ct` (testing) |
+| slurp, grim, wf-recorder | same names | same names | same names | same names | same names | `gui-apps/` and the name | same names |
+| ffmpeg | `ffmpeg` | `ffmpeg-free` | `ffmpeg` | `ffmpeg` | `ffmpeg` | `media-video/ffmpeg` | `ffmpeg` |
+| tesseract | `tesseract-ocr` | `tesseract` | `tesseract-ocr` | `tesseract` | `tesseract-ocr` | `app-text/tesseract` | `tesseract-ocr` |
+| zbar | `zbar-tools` | `zbar` | `zbar` | `zbar` | `zbar` | `media-gfx/zbar` | `zbar` |
+| udisks2 | `udisks2` | `udisks2` | `udisks2` | `udisks2` | `udisks2` | `sys-fs/udisks` | `udisks2` |
+| KDE Connect | `kdeconnect` | `kde-connect` | `kdeconnect-kde` | `kdeconnect` | `kdeconnect` | `kde-misc/kdeconnect` | `kdeconnect` |
+| wvkbd | `wvkbd` | not sure | `wvkbd` (not Leap) | AUR | `wvkbd` | - | `wvkbd` |
+| greetd | `greetd` | `greetd` | `greetd` | `greetd` | `greetd` | `gui-libs/greetd` | `greetd` |
 
 The two portals, Nautilus, gnome-keyring, gnome-control-center, curl, BlueZ
 (`bluez`), UPower (`upower`) and `power-profiles-daemon` have the same name
@@ -107,7 +128,8 @@ The Rust libraries are listed with exact versions in `Cargo.lock`. The big ones:
 | chrono, chrono-tz, rrule | Dates, time zones and repeating events |
 | notify | Noticing when you edit the settings file |
 | libloading | Opening the NVIDIA library only if it's there |
-| zbus | Talking to D-Bus, for locking before sleep |
+| zbus | Talking to D-Bus: locking before sleep, your phone, the charge limit |
+| qrcode | Drawing QR codes for Wi-Fi |
 | libc | Giving memory back after opening big pictures |
 | signal-hook | Closing properly when asked to stop |
 | base64 | Turning pictures and other data into text for JSON |

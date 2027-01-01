@@ -8,6 +8,97 @@ mistake, Waxwing keeps using the last good version and tells you the line.
 [settings.md](settings.md) lists every setting. This page is about the things
 that only exist in the file.
 
+## How playful it is
+
+Settings, Looks has seven looks to start from, and "Surprise me" rolls the dice. After
+that, change single things:
+
+| To change | Go to |
+|---|---|
+| How much moves, and how fast | Animations |
+| How windows open and close | Animations. Point at a picture to see it play |
+| Dripping wax, flames, loose feathers and sparks | Animations, near the bottom |
+| The bar's shape | Bar |
+| The mouse cursor | Cursors |
+| Icons of apps and folders | App icons |
+| Candles, berries, numbers, dots | Workspaces |
+| How much colour, corners, shadows | Text and look |
+| How pictures change, and weather | Wallpaper |
+| The volume candle, and sounds | Pop-ups and sounds |
+| What the bird wears, and the 3D one | The bird |
+| Bars that dance to music | Dancing bars |
+
+If something gets in your way, turn off only that. "Animations: Off" stops
+everything at once.
+
+Weather needs the graphics card all the time you can see it. It stops when windows
+cover it, on battery (unless you say otherwise) and in game mode.
+
+Fireworks and lanterns look best on a dark picture. "Darken the picture" on the same page helps.
+
+## Mouse cursors and app icons
+
+Settings has a page for each, Cursors and App icons. They show every theme on your computer.
+Waxwing brings two cursors, one dark and one light. To get more:
+
+- **From the KDE Store.** Type a name and press Find, or paste a link like
+  `https://store.kde.org/p/1197198`. Click a picture, then the file you want. Many have one file
+  for each colour. What you type goes to `api.kde-look.org`, and only when you press Find.
+- **From a file.** A .tar.gz, .tar.xz or .zip that you downloaded. Zip files need `unzip`.
+
+They go to `~/.local/share/icons`, so your other desktops can use them too. Anybody can upload to
+the store, so Waxwing only takes real cursors or pictures out of a download, plus the name and licence.
+Windows cursors (.cur and .ani) don't work here.
+
+Icon themes can be big. Papirus is 30 MB to download and more than 200 MB on your disk.
+
+Some programs only read the cursor or the icons when they start. Open them again after changing them.
+Programs made with Qt need `qt6ct` for the icons.
+
+## The 3D bird
+
+Turn it on in Settings, The bird, or with `waxwing bird spin on`. Scroll on it to turn it by hand.
+
+It doesn't use your graphics card for 3D. One whole turn is 96 small pictures on one
+sheet (120 KB), and the bar shows the next one 12 times a second. The bird also has its own
+tiny window, so niri only redraws that small square and not the whole bar. It stops when
+something is fullscreen, in game mode, during Do Not Disturb, and on battery unless you say otherwise. To
+use even less, let it turn once a minute or only when you point at it.
+
+The model is made by a script, `tools/bird3d/model.py`. Changing it needs Blender.
+
+## Automations
+
+Settings, Automations is the easy way. In the file they look like this:
+
+```toml
+[[automations]]
+name = "Focus"
+when = "focus"          # time app monitor wifi unplugged low dark focus locked
+do = "look"             # quiet look wallpaper dark light nightlight game open say setting run
+look = "quiet"
+
+[[automations]]
+name = "School night"
+when = "time"
+from = "22:00"
+to = "07:00"
+days = "weekdays"       # or weekend, or mon,tue
+do = "setting"
+setting = "nightlight.on"
+value = "true"
+```
+
+Waxwing looks every three seconds. When it's over, things go back to how they were, unless
+you changed them yourself in the meantime. `keep = true` leaves them.
+
+## Your own window animation
+
+You can also write your own window animation. They're small GLSL programs like the
+ones in `data/effects/`. Put yours in `user.kdl` the way
+[niri's page about it](https://niri-wm.github.io/niri/Configuration%3A-Animations.html)
+shows, and it wins over ours.
+
 ## The bar
 
 ```toml
@@ -23,8 +114,13 @@ right = ["clock"]
 
 The widgets: `menu` `workspaces` `strip` `window-title` `pins` `media` `system`
 `tray` `privacy` `status` `clock` `timer` `layout` `caffeine` `clipboard`
-`picker` `dnd` `notifications` `nightlight` `space`, plus `script:name` and
+`picker` `dnd` `notifications` `nightlight` `capture` `notes` `updates` `drives`
+`phone` `arrangements` `screentime` `game` `keyboard` `todo`
+`focus` `weather` `bars` `battery` `space`, plus `script:name` and
 `plugin:id`.
+
+`updates` and `drives` hide when there's nothing to show. `updates` only looks when you
+turn that on in Settings, Extras, or when you ask it to.
 
 ## Show what a script prints
 
@@ -54,7 +150,17 @@ on = "wallpaper"
 run = "cp \"$WAXWING_WALLPAPER\" ~/current-wallpaper"
 ```
 
-`on` can be `wallpaper`, `palette`, `lock`, `unlock`, `monitors` or `workspace`.
+`on` can be `wallpaper`, `palette`, `lock`, `unlock`, `monitors`, `workspace` or `battery`.
+
+`battery` runs when it goes past 20, 10 or 5 percent, and when you plug in or
+unplug. Your command gets `WAXWING_BATTERY` (like `20`) and `WAXWING_CHARGING`
+(`yes` or `no`).
+
+## Saved workspaces
+
+`waxwing workspace save homework` writes `~/.config/waxwing/arrangements/homework.json`.
+It holds the apps, their order and their widths. It doesn't know which file or
+page was open in them. You can edit it, and copy it to another computer.
 
 ## Design tokens
 

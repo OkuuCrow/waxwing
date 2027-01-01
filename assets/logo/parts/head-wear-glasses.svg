@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="A glasses">
+<!-- Waxwing logo. Flame and candle-stub shapes adapted from the niri logo
+     (https://github.com/niri-wm/niri, docs/wiki/logo), CC BY-SA 4.0. Bird drawn new around them.
+     This file is CC BY-SA 4 too. Made by tools/make_logo.py. -->
+<defs></defs><g transform="translate(-185 10) scale(1.42)"><circle cx="338" cy="211" r="33" fill="#bfe3e6" fill-opacity=".16" stroke="#2d2420" stroke-width="16"/><path d="M 306 205 C 284 200 262 198 240 202 M 371 208 C 378 204 384 204 391 206" fill="none" stroke="#2d2420" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><circle cx="338" cy="211" r="33" fill="#bfe3e6" fill-opacity=".16" stroke="#f3c14f" stroke-width="7"/><path d="M 306 205 C 284 200 262 198 240 202 M 371 208 C 378 204 384 204 391 206" fill="none" stroke="#f3c14f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M 320 196 C 324 190 330 187 336 186" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/></g>
+</svg>

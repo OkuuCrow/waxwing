@@ -110,11 +110,12 @@ rust_needed=1.91
 case "$distro" in
     debian)
         pam=debian
-        packages="cargo rustc gcc make swaybg wireplumber wl-clipboard xdg-utils
+        packages="cargo rustc gcc make wireplumber wl-clipboard xdg-utils
             libglib2.0-bin qml6-module-qtquick-effects qml6-module-qtquick-layouts
             qml6-module-qtquick-shapes qml6-module-qtquick-templates
             qml6-module-qtquick-window qt6-svg-plugins qt6-image-formats-plugins
-            brightnessctl curl gammastep foot nautilus gnome-keyring
+            brightnessctl curl gammastep foot grim slurp wf-recorder
+            udisks2 nautilus gnome-keyring
             xdg-desktop-portal-gnome xdg-desktop-portal-gtk"
         backports=""
         if [ "$(os VERSION_CODENAME)" = trixie ]; then
@@ -127,9 +128,10 @@ case "$distro" in
         ;;
     fedora)
         pam=fedora
-        packages="cargo rust gcc make niri xwayland-satellite swaybg wireplumber
+        packages="cargo rust gcc make niri xwayland-satellite wireplumber
             wl-clipboard xdg-utils glib2 dbus-tools qt6-qtdeclarative qt6-qtsvg
-            qt6-qtimageformats brightnessctl curl gammastep foot nautilus
+            qt6-qtimageformats brightnessctl curl gammastep foot grim slurp wf-recorder
+            udisks2 nautilus
             gnome-keyring xdg-desktop-portal-gnome xdg-desktop-portal-gtk"
         # Fedora's own Quickshell is 0.2.1 and we need 0.3.
         add "$root dnf copr enable errornointernet/quickshell"
@@ -138,9 +140,10 @@ case "$distro" in
         ;;
     suse)
         pam=suse
-        packages="cargo rust gcc make niri xwayland-satellite swaybg wireplumber
+        packages="cargo rust gcc make niri xwayland-satellite wireplumber
             wl-clipboard xdg-utils glib2-tools qt6-declarative-imports libQt6Svg6
-            qt6-imageformats brightnessctl curl gammastep foot nautilus
+            qt6-imageformats brightnessctl curl gammastep foot grim slurp wf-recorder
+            udisks2 nautilus
             gnome-keyring xdg-desktop-portal-gnome xdg-desktop-portal-gtk"
         # openSUSE has no Quickshell of its own that we could find. This is the
         # repository that Quickshell's install page names. The 110 means that
@@ -154,9 +157,10 @@ case "$distro" in
         ;;
     arch)
         pam=arch
-        packages="rust gcc make niri quickshell xwayland-satellite swaybg wireplumber
+        packages="rust gcc make niri quickshell xwayland-satellite wireplumber
             wl-clipboard xdg-utils glib2 qt6-declarative qt6-svg qt6-imageformats
-            brightnessctl curl gammastep foot nautilus gnome-keyring
+            brightnessctl curl gammastep foot grim slurp wf-recorder
+            udisks2 nautilus gnome-keyring
             xdg-desktop-portal-gnome xdg-desktop-portal-gtk"
         # Arch wants the whole system updated together with new packages.
         # shellcheck disable=SC2086
@@ -164,18 +168,20 @@ case "$distro" in
         ;;
     void)
         pam=void
-        packages="cargo rust gcc make niri quickshell xwayland-satellite swaybg
+        packages="cargo rust gcc make niri quickshell xwayland-satellite
             wireplumber wl-clipboard xdg-utils glib qt6-declarative qt6-svg
-            qt6-imageformats brightnessctl curl gammastep foot nautilus
+            qt6-imageformats brightnessctl curl gammastep foot grim slurp wf-recorder
+            udisks2 nautilus
             gnome-keyring xdg-desktop-portal-gnome xdg-desktop-portal-gtk"
         # shellcheck disable=SC2086
         add "$root xbps-install -Su" $packages
         ;;
     alpine)
         pam=alpine
-        packages="cargo rust gcc musl-dev make niri swaybg wireplumber wl-clipboard
+        packages="cargo rust gcc musl-dev make niri wireplumber wl-clipboard
             xdg-utils glib dbus qt6-qtdeclarative qt6-qtsvg qt6-qtimageformats
-            brightnessctl curl foot nautilus gnome-keyring
+            brightnessctl curl foot grim slurp wf-recorder
+            udisks2 nautilus gnome-keyring
             xdg-desktop-portal-gnome xdg-desktop-portal-gtk"
         # Alpine has no Quickshell, and gammastep is only in its testing repository.
         # shellcheck disable=SC2086

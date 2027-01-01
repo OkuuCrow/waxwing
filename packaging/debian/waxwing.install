@@ -7,11 +7,15 @@ usr/share/fish/vendor_completions.d
 usr/share/fonts/waxwing
 usr/share/icons
 usr/share/wayland-sessions
+usr/share/icons/Waxwing
+usr/share/icons/Waxwing-Light
 usr/share/waxwing/assets
 usr/share/waxwing/data/*.json
 usr/share/waxwing/data/*.kdl
 usr/share/waxwing/data/*.tsv
+usr/share/waxwing/data/effects
 usr/share/waxwing/data/templates
+usr/share/waxwing/greeter
 usr/share/waxwing/nvidia
 usr/share/waxwing/shell
 usr/share/zsh/vendor-completions

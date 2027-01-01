@@ -1,7 +1,7 @@
 //! Every command from docs/protocol.md.
 
 use crate::app::{self, App};
-use crate::{calendar, clipboard, kdl, niri, palette, search, templates, util, wallpaper};
+use crate::{arrange, backup, calendar, cursors, icons, store, capture, clipboard, devices, drives, focus, forecast, gamemode, kdl, network, niri, palette, power as battery, screentime, search, templates, todo, updates, util, wallpaper, windows};
 use chrono::{Local, NaiveDate};
 use serde_json::{json, Value};
 use std::fs;
@@ -64,6 +64,7 @@ pub fn run(app: &Arc<App>, cmd: &str, args: &Value) -> Answer {
             let part = |i: usize| (parts[i].as_f64().unwrap_or(0.0) * 255.0).round() as u8;
             let hex = format!("#{:02x}{:02x}{:02x}", part(0), part(1), part(2));
             copy_text(&hex)?;
+            capture::remember_colour(app, &hex);
             Ok(json!(hex))
         }
         "colour.from" => {
@@ -189,16 +190,78 @@ pub fn run(app: &Arc<App>, cmd: &str, args: &Value) -> Answer {
         "timer.start" => {
             let seconds = args["seconds"].as_u64().filter(|s| (1..=864000).contains(s)).ok_or("A timer needs a length.")?;
             let kind = if text("kind") == "focus" { "focus" } else { "timer" };
-            let timer = json!({ "kind": kind, "length": seconds, "ends": util::now() + seconds, "label": text("label") });
-            *app.timer.lock().unwrap() = Some(timer.clone());
-            app.hub.publish("timer", timer);
+            if kind == "focus" {
+                focus::start(app, "focus", 1, seconds);
+            } else {
+                app.start_timer(json!({ "kind": kind, "length": seconds, "ends": util::now() + seconds, "label": text("label") }));
+            }
             Ok(Value::Null)
         }
         "timer.stop" => {
-            *app.timer.lock().unwrap() = None;
-            app.hub.publish("timer", Value::Null);
+            app.start_timer(Value::Null);
             Ok(Value::Null)
         }
+        // Goes on to the next part without waiting. A candle you skip doesn't count.
+        "focus.skip" => {
+            let timer = app.hub.get("timer");
+            if timer["round"].is_null() {
+                return Err("No focus candle is burning.".into());
+            }
+            focus::go_on(app, &timer);
+            Ok(Value::Null)
+        }
+        // The same, for when the last one is over already.
+        "focus.next" => {
+            focus::go_on(app, args);
+            Ok(Value::Null)
+        }
+        "break.done" => {
+            app.breaks.lock().unwrap().done(&text("kind"));
+            Ok(Value::Null)
+        }
+        "break.later" => {
+            if let Some(plan) = app.break_plan() {
+                app.breaks.lock().unwrap().later(plan, args["seconds"].as_u64().unwrap_or(120));
+            }
+            Ok(Value::Null)
+        }
+        "break.now" => {
+            let seconds = app.settings.lock().unwrap().number("breaks.seconds");
+            app.hub.event("break", json!({ "kind": "look", "seconds": seconds, "asked": true }));
+            Ok(Value::Null)
+        }
+        _ if cmd.starts_with("todo.") => todo::run(app, cmd, args),
+
+        // ---- Mouse cursors and app icons
+        "cursors.list" => Ok(cursors::list()),
+        "icons.list" => Ok(icons::list()),
+        "icons.find" => {
+            let names: Vec<String> = args["names"].as_array().into_iter().flatten().filter_map(|name| name.as_str().map(String::from)).collect();
+            let theme = app.settings.lock().unwrap().text("look.icon_theme");
+            Ok(icons::find(&theme, &names))
+        }
+        "store.picture" => store::picture(&text("address")),
+        "cursors.search" | "icons.search" => store::search(kind_of(cmd), &text("text"), &text("sort"), args["page"].as_u64().unwrap_or(0)),
+        "cursors.install" | "icons.install" => store::install(app, kind_of(cmd), args["id"].as_u64().unwrap_or(0), args["file"].as_u64()),
+        "cursors.import" | "icons.import" => store::import(app, kind_of(cmd), &text("path")),
+        "cursors.remove" | "icons.remove" => done(store::remove(app, kind_of(cmd), &text("id"))),
+
+        // ---- Forecast, battery and backups
+        "weather.find" => forecast::find(&text("name")),
+        "weather.set" => {
+            for key in ["latitude", "longitude"] {
+                app.change_setting(&format!("weather.{key}"), &args[key])?;
+            }
+            app.change_setting("weather.place", &args["name"])?;
+            done(app.change_setting("weather.on", &json!(true)))
+        }
+        "weather.refresh" => {
+            app.weather_wanted.store(true, Ordering::Relaxed);
+            Ok(Value::Null)
+        }
+        "battery" => Ok(battery::info()),
+        "backup.save" => backup::save(&text("path")).map(|count| json!(count)),
+        "backup.restore" => backup::restore(app, &text("path")).map(|(count, before)| json!({ "files": count, "before": before })),
 
         // ---- Windows and monitors
         "niri" => {
@@ -228,6 +291,74 @@ pub fn run(app: &Arc<App>, cmd: &str, args: &Value) -> Answer {
             "window" => niri::action("ScreenshotWindow", json!({ "id": null, "write_to_disk": true, "path": null })),
             _ => niri::action("Screenshot", json!({ "show_pointer": true, "path": null })),
         },
+
+        "sticky" => windows::toggle_sticky(app, args["id"].as_u64()).map(|on| json!(on)),
+        "reopen" => windows::reopen(app).map(|name| json!(name)),
+        "arrangement.list" => Ok(Value::Array(arrange::list())),
+        "arrangement.save" => arrange::save(app, &text("name")).map(|count| json!(count)),
+        "arrangement.open" => done(arrange::open(app, &text("name"))),
+        "arrangement.delete" => done(arrange::delete(&text("name"))),
+        "game" => gamemode::set(app, flag("on").unwrap_or(!gamemode::is_on())).map(|changes| json!(changes)),
+
+        // ---- Reading and recording the screen
+        "capture.text" => {
+            let found = capture::read_text(app)?;
+            copy_text(&found)?;
+            Ok(json!(found))
+        }
+        "capture.code" => {
+            let picture = args["path"].as_str().map(util::expand);
+            let found = capture::read_code(picture.as_deref())?;
+            copy_text(&found)?;
+            Ok(json!(found))
+        }
+        "record.start" => {
+            let sound = flag("sound").unwrap_or(app.settings.lock().unwrap().flag("capture.sound"));
+            done(capture::start(app, &text("what"), sound, flag("gif").unwrap_or(false)))
+        }
+        "record.stop" => done(capture::stop(app)),
+        "code" => network::code(&text("text")),
+
+        // ---- Updates, drives, phone and sharing
+        "updates.check" => {
+            updates::check_later(app);
+            Ok(Value::Null)
+        }
+        "updates.install" => {
+            // Only commands from our own list can run here.
+            let lists = app.hub.get("updates")["lists"].clone();
+            let from = text("from");
+            let list = lists.as_array().and_then(|all| all.iter().find(|list| list["from"] == from.as_str()).cloned()).ok_or("There's nothing to update there.")?;
+            let command = format!("{}\necho\necho 'Finished. Press Enter to close.'\nread -r _", list["install"].as_str().unwrap_or(""));
+            done(open_terminal(app, &["sh".into(), "-c".into(), command]))
+        }
+        "drives.open" => drives::open(app, &text("device")),
+        "drives.eject" => done(drives::eject(app, &text("device"))),
+        "wifi.share" => network::share_wifi(&text("name")),
+        "hotspot" => {
+            if flag("on").unwrap_or(app.hub.get("hotspot").is_null()) { network::start_hotspot(app) } else { done(network::stop_hotspot(app)) }
+        }
+        "phones" => devices::phones(),
+        "phone" => done(devices::phone_do(&text("id"), &text("what"), &text("file"))),
+        "charge_limit" => {
+            if let Some(on) = flag("on") {
+                devices::set_charge_limit(on)?;
+            }
+            Ok(devices::charge_limit())
+        }
+        "keyboard" => done(app.toggle_keyboard()),
+        "idle" => {
+            app.hub.publish("idle", json!(flag("on").unwrap_or(false)));
+            Ok(Value::Null)
+        }
+        "screentime" => {
+            app.screentime.lock().unwrap().save();
+            Ok(screentime::week())
+        }
+        "screentime.forget" => {
+            screentime::forget();
+            Ok(Value::Null)
+        }
 
         // ---- Sound, brightness and power
         "volume" => done(volume(app, &text("what"), args["value"].as_f64())),
@@ -277,6 +408,9 @@ pub fn run(app: &Arc<App>, cmd: &str, args: &Value) -> Answer {
         "look.save" => done(app.save_look(&text("path"))),
         "look.read" => app.read_look(&text("path")),
         "look.apply" => done(app.apply_look(&text("path"))),
+        "look.ready" => Ok(Value::Array(crate::app::ready_looks())),
+        "look.use" => done(app.use_ready_look(&text("id"))),
+        "look.surprise" => done(app.surprise_look()),
         "look.undo" => done(app.undo_look()),
         "plugins.list" => Ok(Value::Array(plugins(&app.settings.lock().unwrap().list("plugins.enabled")))),
 
@@ -361,6 +495,10 @@ fn volume(app: &App, what: &str, value: Option<f64>) -> Result<(), String> {
     let which = if what == "mic-mute" { "mic" } else { "volume" };
     app.hub.event("shell", json!({ "action": "osd", "args": [which] }));
     Ok(())
+}
+
+fn kind_of(cmd: &str) -> store::Kind {
+    if cmd.starts_with("icons.") { store::Kind::Icons } else { store::Kind::Cursors }
 }
 
 fn power(what: &str) -> Result<(), String> {

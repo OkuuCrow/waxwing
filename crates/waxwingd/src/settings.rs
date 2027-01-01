@@ -37,7 +37,7 @@ impl Settings {
     pub fn load(&mut self) {
         self.problems.clear();
         let text = match fs::read_to_string(&self.path) {
-            Ok(text) => text,
+            Ok(text) => upgrade(text),
             Err(_) => {
                 self.changed.clear();
                 return;
@@ -132,6 +132,17 @@ impl Settings {
     }
 
     /// Takes a setting out of the file so it goes back to the default.
+    /// Like set, but the normal value isn't written down. That way Settings
+    /// doesn't say it's changed.
+    pub fn change(&mut self, key: &str, value: &Value) -> Result<(), String> {
+        if self.normal(key) == *value { self.reset(key) } else { self.set(key, value) }
+    }
+
+    /// The value a setting comes with.
+    pub fn normal(&self, key: &str) -> Value {
+        self.schema.iter().find(|item| item["key"] == key).map(|item| item["default"].clone()).unwrap_or(Value::Null)
+    }
+
     pub fn reset(&mut self, key: &str) -> Result<(), String> {
         self.info(key).ok_or(format!("There's no setting called {key}."))?;
         self.edit(key, None)?;
@@ -140,7 +151,7 @@ impl Settings {
     }
 
     fn edit(&mut self, key: &str, value: Option<&Value>) -> Result<(), String> {
-        let text = fs::read_to_string(&self.path).unwrap_or_default();
+        let text = upgrade(fs::read_to_string(&self.path).unwrap_or_default());
         let mut document: DocumentMut = text
             .parse()
             .map_err(|_| "waxwing.toml has a mistake in it, so nothing was saved. Fix it first.".to_string())?;
@@ -191,6 +202,23 @@ impl Settings {
 }
 
 const STARTER: &str = "# Waxwing settings. The Settings app edits this file too, and keeps your comments.\n# Every setting is listed in docs/settings.md, or run: waxwing get\n\n";
+
+/// Changes settings from older versions into the new ones. Your file itself
+/// only changes the next time something gets saved.
+fn upgrade(text: String) -> String {
+    // Before 0.5 dripping was one of the bar's shapes. Now it has a switch.
+    if !text.contains("\"drips\"") {
+        return text;
+    }
+    let Ok(mut document) = text.parse::<DocumentMut>() else { return text };
+    let Some(bar) = document.get_mut("bar").and_then(|item| item.as_table_like_mut()) else { return text };
+    if bar.get("style").and_then(|item| item.as_str()) != Some("drips") {
+        return text;
+    }
+    bar.remove("style");
+    bar.insert("drips", toml_edit::value(true));
+    document.to_string()
+}
 
 fn line_number(text: &str, position: usize) -> usize {
     text[..position.min(text.len())].matches('\n').count() + 1
@@ -311,6 +339,18 @@ mod tests {
         let path = std::env::temp_dir().join(format!("waxwing-test-{}-{name}.toml", std::process::id()));
         fs::write(&path, text).unwrap();
         path
+    }
+
+    #[test]
+    fn old_drips_become_a_switch() {
+        let path = temp_file("drips", "# mine\n[bar]\nstyle = \"drips\" # wax\nheight = 40\n");
+        let mut settings = Settings::new(path.clone());
+        assert!(settings.problems.is_empty(), "{:?}", settings.problems);
+        assert!(settings.flag("bar.drips") && settings.text("bar.style") == "plain");
+        settings.set("bar.height", &json!(44)).unwrap();
+        let text = fs::read_to_string(&path).unwrap();
+        assert!(text.contains("# mine") && text.contains("drips = true") && !text.contains("style"), "{text}");
+        fs::remove_file(path).ok();
     }
 
     #[test]

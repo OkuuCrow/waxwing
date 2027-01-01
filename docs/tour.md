@@ -21,6 +21,9 @@ screen.
 
 New windows never shrink the ones you already have. That's the whole idea of niri.
 
+Closed one by mistake? `Super+Shift+T` opens that app again. `Super+Shift+S` keeps
+a window with you on every workspace.
+
 ## 2. Workspaces are candles
 
 The candles at the top left are your workspaces. The lit one is where you are.
@@ -31,8 +34,8 @@ A taller candle has more windows. If one asks for attention, it gets a yellow fl
 - Drag a candle to move the whole workspace. Right click it to give it a name.
 - Tap `Super` by itself to see everything at once (niri 26.12). `Super+O` works on every version.
 
-Don't like candles? Settings, Bar, "How workspaces look" has numbers, names, dots,
-app icons and a tiny map.
+Don't like candles? Settings, Workspaces has berries, numbers, names, dots, app icons
+and a tiny map.
 
 ## 3. Find things
 
@@ -53,20 +56,35 @@ Press `Tab` on a result to see what else you can do with it.
 
 ## 4. The bar
 
-- **The bird** opens the launcher. It closes its eyes when Do Not Disturb is on.
+- **The bird** opens the launcher. It hops when something happens, and sleeps when
+  Do Not Disturb is on. In Settings, The bird, you can dress it or swap it for a 3D one.
 - **The middle** has your pinned apps. Right click an app to pin or unpin it. Drag to change the order.
 - **CPU, GPU, RAM** open graphs, temperatures and the busiest programs.
 - **The small icons** open quick settings: Wi-Fi, Bluetooth, sound, brightness, night light.
 - **The date** opens the calendar. Type "dentist friday 3pm" to add something.
 
+There are more widgets you can add: a to-do list, focus candles, the weather and bars that
+dance to your music.
+
 To move things around, right click an empty part of the bar and pick "Move things around".
 
-## 5. Make it yours
+## 5. Capture things
+
+`Super+Shift+C` shows everything you can do with what's on your screen: take a
+picture, record it, copy text out of a video, read a QR code, measure it. After a
+screenshot, press "Edit" to draw on it.
+
+`Super+Alt+R` starts recording an area. Press it again to stop.
+
+## 6. Make it yours
 
 `Super+Alt+W` picks a wallpaper. The colours follow it. If you like the picture
 but not the colours, the five dots under it are other colours from the same picture.
 
 `Super+Alt+,` opens Settings.
+
+You can also put a clock, notes, the bird, your to-do list or the weather on the desktop. Open the
+launcher and type "desktop".
 
 ## If you get lost
 

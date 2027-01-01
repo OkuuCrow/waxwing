@@ -9,4 +9,4 @@ ConditionEnvironment=WAXWING_SESSION=1
 [Service]
 Type=oneshot
 RemainAfterExit=yes
-ExecStop=systemctl --user unset-environment NIRI_CONFIG WAXWING_SESSION
+ExecStop=systemctl --user unset-environment NIRI_CONFIG WAXWING_SESSION XCURSOR_PATH

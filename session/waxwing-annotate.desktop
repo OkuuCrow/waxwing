@@ -1,0 +1,12 @@
+[Desktop Entry]
+Name=Waxwing Picture Notes
+Comment=Draw on a picture or a screenshot
+Exec=waxwing annotate %f
+Icon=waxwing
+Type=Application
+Categories=Graphics;Viewer;
+MimeType=image/png;image/jpeg;image/webp;
+Keywords=screenshot;arrow;crop;draw;blur;
+StartupWMClass=waxwing-annotate
+StartupNotify=false
+NoDisplay=true

@@ -178,6 +178,23 @@ Panel {
                 visible: !panel.yearView
                 width: parent.width
                 readonly property bool numbers: Config.v["calendar.week_numbers"] ?? false
+                // The new month slides in from the side it comes from.
+                property real shown: panel.month.getTime()
+                property real shift: 0
+                onShownChanged: {
+                    if (Theme.still || last === 0) {
+                        last = shown;
+                        return;
+                    }
+                    slide.from = shown > last ? 60 : -60;
+                    last = shown;
+                    slide.restart();
+                }
+                property real last: 0
+                Component.onCompleted: last = shown
+                opacity: 1 - Math.min(1, Math.abs(shift) / 60)
+                transform: Translate { x: grid.shift }
+                NumberAnimation { id: slide; target: grid; property: "shift"; to: 0; duration: Theme.ms(260); easing.type: Easing.OutCubic }
                 readonly property real cell: (width - (numbers ? 26 : 0)) / 7
                 Row {
                     x: grid.numbers ? 26 : 0

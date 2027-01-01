@@ -22,6 +22,9 @@ Item {
         width: Math.min(parent.width, parent.height) - 2
         height: width
         radius: Theme.radiusButton
+        scale: mouse.pressed ? 0.85 : cell.isToday || cell.isChosen || mouse.containsMouse ? 1 : 0.6
+        Behavior on scale { NumberAnimation { duration: Theme.quick; easing.type: Theme.curve; easing.overshoot: 3 } }
+        Behavior on color { ColorAnimation { duration: Theme.ms(90) } }
         color: cell.isToday ? Theme.tip : cell.isChosen ? Theme.raised : mouse.containsMouse ? Qt.alpha(Theme.raised, 0.6) : "transparent"
         border.width: cell.isChosen && cell.isToday ? 2 : 0
         border.color: Theme.ink
@@ -31,7 +34,7 @@ Item {
         anchors.verticalCenterOffset: cell.dots.length > 0 ? -2 : 0
         text: cell.day.getDate()
         bold: cell.isToday || cell.isChosen
-        color: cell.isToday ? Theme.tipInk : cell.inMonth ? Theme.ink : Theme.inkSoft
+        color: cell.isToday ? Theme.tipInk : cell.inMonth ? (Theme.lively === 2 && (cell.day.getDay() === 0 || cell.day.getDay() === 6) ? Theme.blend(Theme.ink, Theme.tip, 0.45) : Theme.ink) : Theme.inkSoft
         opacity: cell.inMonth || cell.isToday ? 1 : 0.55
     }
     Row {

@@ -23,6 +23,9 @@ Rectangle {
     implicitWidth: 240
     implicitHeight: Math.max(Theme.control + 2, words.implicitHeight + Theme.s2 * 1.5)
     radius: Theme.radiusButton
+    Behavior on color { ColorAnimation { duration: Theme.ms(80) } }
+    // The colour of the icon. Lists can give every line its own.
+    property color tint: Theme.inkSoft
     color: (hovered && clickable) || selected ? (Theme.dark ? Qt.lighter(Theme.raised, selected ? 1.12 : 1.0) : Qt.darker(Theme.raised, selected ? 1.05 : 1.0)) : "transparent"
     activeFocusOnTab: clickable
     onActiveFocusChanged: if (activeFocus && !mouse.pressed) focusReason = Qt.TabFocusReason
@@ -53,7 +56,9 @@ Rectangle {
         id: symbol
         visible: item.icon !== ""
         name: item.icon
-        color: Theme.inkSoft
+        color: item.tint
+        scale: item.hovered && Theme.playful && item.clickable ? 1.15 : 1
+        Behavior on scale { NumberAnimation { duration: Theme.quick; easing.type: Theme.curve; easing.overshoot: 4 } }
         // In the middle of the space a picture would take, so names line up
         // in lists that have both.
         anchors { left: parent.left; leftMargin: Theme.s2 + (picture.width - width) / 2; verticalCenter: parent.verticalCenter }

@@ -8,10 +8,12 @@
   curl,
   gammastep,
   glib,
+  grim,
   gsettings-desktop-schemas,
   niri,
   quickshell,
-  swaybg,
+  slurp,
+  wf-recorder,
   wireplumber,
   wl-clipboard,
   xdg-utils,
@@ -25,9 +27,11 @@ let
     curl
     gammastep
     glib
+    grim
     niri
     quickshell
-    swaybg
+    slurp
+    wf-recorder
     wireplumber
     wl-clipboard
     xdg-utils
@@ -35,7 +39,7 @@ let
 in
 rustPlatform.buildRustPackage {
   pname = "waxwing";
-  version = "0.1.0";
+  version = "0.6.0";
   inherit src;
 
   cargoLock.lockFile = src + "/Cargo.lock";
@@ -54,7 +58,7 @@ rustPlatform.buildRustPackage {
   '';
 
   postFixup = ''
-    for program in waxwing waxwingd waxwing-session; do
+    for program in waxwing waxwingd waxwing-session waxwing-greeter; do
       wrapProgram $out/bin/$program \
         --prefix PATH : ${lib.makeBinPath programs} \
         --prefix XDG_DATA_DIRS : ${gsettings-desktop-schemas}/share/gsettings-schemas/${gsettings-desktop-schemas.name} \

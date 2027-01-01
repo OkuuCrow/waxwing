@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="A headphones">
+<!-- Waxwing logo. Flame and candle-stub shapes adapted from the niri logo
+     (https://github.com/niri-wm/niri, docs/wiki/logo), CC BY-SA 4.0. Bird drawn new around them.
+     This file is CC BY-SA 4 too. Made by tools/make_logo.py. -->
+<defs></defs><g transform="translate(-185 10) scale(1.42)"><path d="M 262 214 C 236 150 274 112 316 118 C 350 122 372 146 376 176" fill="none" stroke="#2d2420" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/><path d="M 262 214 C 236 150 274 112 316 118 C 350 122 372 146 376 176" fill="none" stroke="#e9e0d2" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M 262 176 C 284 172 298 190 298 212 C 298 236 284 250 264 248 C 244 246 234 230 235 211 C 236 192 246 179 262 176 Z" fill="#2d2420" stroke="#2d2420" stroke-width="18" stroke-linejoin="round"/><path d="M 262 176 C 284 172 298 190 298 212 C 298 236 284 250 264 248 C 244 246 234 230 235 211 C 236 192 246 179 262 176 Z" fill="#d6455a"/><circle cx="267" cy="212" r="19" fill="#2d2420"/><circle cx="267" cy="212" r="12" fill="#f3c14f"/><path d="M 250 194 C 254 188 260 186 266 186" fill="none" stroke="#ff9d94" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/></g>
+</svg>

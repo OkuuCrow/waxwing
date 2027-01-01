@@ -60,6 +60,17 @@ Singleton {
         return Qt.formatTime(date, hours24 ? "HH:mm" : "h:mm AP");
     }
 
+    // 16:10 -> "ten past four". It rounds to five minutes, like people do.
+    function inWords(date) {
+        const hours = [qsTr("twelve"), qsTr("one"), qsTr("two"), qsTr("three"), qsTr("four"), qsTr("five"), qsTr("six"), qsTr("seven"), qsTr("eight"), qsTr("nine"), qsTr("ten"), qsTr("eleven")];
+        const minutes = ["", qsTr("five"), qsTr("ten"), qsTr("quarter"), qsTr("twenty"), qsTr("twenty-five"), qsTr("half")];
+        const step = Math.round(date.getMinutes() / 5);
+        const hour = hours[(date.getHours() + (step > 6 ? 1 : 0)) % 12];
+        if (step === 0 || step === 12)
+            return qsTr("%1 o'clock").arg(step === 12 ? hours[(date.getHours() + 1) % 12] : hour);
+        return step <= 6 ? qsTr("%1 past %2").arg(minutes[step]).arg(hour) : qsTr("%1 to %2").arg(minutes[12 - step]).arg(hour);
+    }
+
     // "5 min ago"
     function ago(seconds, now) {
         const gap = Math.max(0, now - seconds);

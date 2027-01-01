@@ -17,6 +17,8 @@ import qs.panels
 import qs.notifications
 import qs.launcher
 import qs.osd
+import qs.backdrop
+import qs.desktop
 import qs.session
 import qs.keys
 import qs.firstrun
@@ -30,11 +32,15 @@ ShellRoot {
         model: Daemon.ready ? Quickshell.screens : []
         Bar {}
     }
+    Backdrop {}
     Panels {}
     NotificationPopups {}
     ScreenshotPreview {}
     Launcher {}
     Osd {}
+    Ruler {}
+    BreakScreen {}
+    DesktopWidgets {}
     PowerMenu {}
     PolkitPrompt {}
     Idle {}
@@ -60,6 +66,25 @@ ShellRoot {
                 Shell.launcher = Shell.launcher === which ? "" : which;
                 break;
             }
+            case "open-app": {
+                const entry = Apps.entry(args[0]);
+                if (entry)
+                    Apps.launch(entry);
+                else
+                    Daemon.happened("error", { text: qsTr("There's no app called %1.").arg(args[0]) });
+                break;
+            }
+            case "ruler":
+                Shell.closeAll();
+                Shell.ruler = !Shell.ruler;
+                break;
+            case "game":
+                Shell.toggleGameMode();
+                break;
+            case "edit-desktop":
+                Shell.closeAll();
+                Shell.editingDesktop = !Shell.editingDesktop;
+                break;
             case "keys":
                 Shell.keysOpen = !Shell.keysOpen;
                 break;

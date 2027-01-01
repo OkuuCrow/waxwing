@@ -21,24 +21,43 @@ BarButton {
         return Format.hours24 ? "HH:mm" + seconds : "h:mm" + seconds + " AP";
     }
 
+    // Your own format always shows as you wrote it.
+    readonly property string style: own !== "" ? "plain" : Config.v["clock.style"] ?? "roll"
+    readonly property string date: clock.date.toLocaleDateString(Qt.locale(), Qt.locale().name.startsWith("en_US") ? "ddd, MMM d" : "ddd d MMM")
+
     Row {
         spacing: Theme.s2
         height: parent.height
         // The candle is here while a focus timer runs.
         TimerCandle {
-            visible: Daemon.timer !== null
+            // Not if there's a widget for it already.
+            visible: Daemon.timer !== null && !["left", "center", "right"].some(side => (Config.v["bar." + side] ?? []).some(one => one === "focus" || one === "timer"))
             anchors.verticalCenter: parent.verticalCenter
         }
         Label {
-            visible: button.own === ""
-            text: clock.date.toLocaleDateString(Qt.locale(), Qt.locale().name.startsWith("en_US") ? "ddd, MMM d" : "ddd d MMM")
+            visible: button.own === "" && button.style !== "two"
+            text: button.date
             soft: true
             font.pixelSize: Theme.textBar
             elide: Text.ElideNone
             anchors.verticalCenter: parent.verticalCenter
         }
+        RollingText {
+            visible: button.style === "roll"
+            height: parent.height
+            text: visible ? Qt.formatDateTime(clock.date, button.timeFormat) : ""
+            color: Theme.lively === 2 ? Theme.blend(Theme.ink, Theme.tail, 0.35) : Theme.ink
+        }
+        Column {
+            visible: button.style === "two"
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: -2
+            Label { anchors.right: parent.right; bold: true; elide: Text.ElideNone; font.pixelSize: Math.round(Theme.textBar * 0.95); text: Qt.formatDateTime(clock.date, button.timeFormat) }
+            Label { anchors.right: parent.right; soft: true; elide: Text.ElideNone; font.pixelSize: Math.round(Theme.textBar * 0.8); text: button.date }
+        }
         Label {
-            text: Qt.formatDateTime(clock.date, button.own || button.timeFormat)
+            visible: button.style === "plain" || button.style === "words"
+            text: button.style === "words" ? Format.inWords(clock.date) : Qt.formatDateTime(clock.date, button.own || button.timeFormat)
             font.pixelSize: Theme.textBar
             bold: true
             elide: Text.ElideNone

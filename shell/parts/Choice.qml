@@ -19,11 +19,29 @@ Item {
     Accessible.role: Accessible.RadioButton
     Accessible.name: label
 
+    // The plate behind the chosen one slides over to the next.
+    Rectangle {
+        id: plate
+        readonly property int place: choice.options.findIndex(option => option.value === choice.current)
+        readonly property var target: { repeater.count; row.width; return place < 0 ? null : repeater.itemAt(place); }
+        visible: !choice.asList && target !== null && Theme.lively > 0
+        x: target?.x ?? 0
+        width: target?.width ?? 0
+        height: Theme.control
+        radius: Theme.radiusButton
+        color: Theme.lit
+        // Only slide after a change, not when the page opens.
+        property bool ready: false
+        Timer { interval: 300; running: true; onTriggered: plate.ready = true }
+        Behavior on x { enabled: plate.ready; NumberAnimation { duration: Theme.open; easing.type: Theme.curve; easing.overshoot: 1.2 } }
+        Behavior on width { enabled: plate.ready; NumberAnimation { duration: Theme.open; easing.type: Theme.curve; easing.overshoot: 1.2 } }
+    }
     Row {
         id: row
         visible: !choice.asList
         spacing: 0
         Repeater {
+            id: repeater
             model: choice.asList ? [] : choice.options
             Btn {
                 required property var modelData
@@ -34,7 +52,7 @@ Item {
                 contentColor: chosen ? Theme.ink : Theme.inkSoft
                 onClicked: choice.picked(modelData.value)
                 Rectangle {
-                    visible: parent.chosen
+                    visible: parent.chosen && Theme.lively === 0
                     anchors { bottom: parent.bottom; left: parent.left; right: parent.right; leftMargin: Theme.s2; rightMargin: Theme.s2 }
                     height: 2
                     color: Theme.tip

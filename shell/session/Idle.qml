@@ -24,6 +24,15 @@ Scope {
         return (Config.v[onBattery ? battery : pluggedIn] ?? 0) * 60;
     }
 
+    // ---- Screen time shouldn't count while you're away
+    IdleMonitor {
+        id: away
+        enabled: Config.v["screentime.on"] ?? false
+        timeout: 120
+        respectInhibitors: true
+        onIsIdleChanged: Daemon.ask("idle", { on: isIdle })
+    }
+
     // ---- 1. Dim, half a minute before locking
     IdleMonitor {
         id: dim

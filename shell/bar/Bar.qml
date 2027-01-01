@@ -1,5 +1,5 @@
-// The bar. One solid strip on the edge of each screen, with three groups of
-// widgets. Which widgets go where comes from the settings.
+// The bar, on the edge of each screen, with three groups of widgets. It can
+// be a strip with wax running down from it, plain, floating, or three islands. Which widgets go where comes from the settings.
 
 import QtQuick
 import Quickshell
@@ -17,12 +17,19 @@ PanelWindow {
     // An open panel or the pointer keeps it out.
     readonly property bool out: !hides || hover.hovered || (Shell.panel !== "" && Shell.panelScreen === output) || Shell.editingBar || Daemon.niri.overview
 
+    readonly property int gap: Theme.barGap
+    readonly property int thick: Theme.barHeight + gap
+    // The drops hang over your windows a bit. Clicks go through them.
+    readonly property int overhang: Config.v["bar.drips"] && Theme.barStyle === "plain" ? Config.v["bar.drip"] ?? 18 : 0
+    readonly property color plate: Qt.alpha(Theme.plate, Math.min(Config.v["bar.opacity"] ?? 1, Config.v["look.panel_opacity"] ?? 1))
+
     color: "transparent"
     anchors { left: true; right: true; top: !atBottom; bottom: atBottom }
-    implicitHeight: Theme.barHeight
-    exclusiveZone: hides ? 0 : Theme.barHeight
-    margins.top: atBottom || out ? 0 : 1 - Theme.barHeight
-    margins.bottom: !atBottom || out ? 0 : 1 - Theme.barHeight
+    implicitHeight: thick + overhang
+    exclusiveZone: hides ? 0 : thick
+    margins.top: atBottom || out ? 0 : 1 - thick - overhang
+    margins.bottom: !atBottom || out ? 0 : 1 - thick - overhang
+    mask: Region { item: strip; y: bar.atBottom ? strip.y : 0; height: bar.thick; width: bar.width; x: 0 }
     WlrLayershell.namespace: "waxwing-bar"
     WlrLayershell.layer: WlrLayer.Top
     // niri gives focus to new surfaces that ask for it, which would steal it
@@ -30,12 +37,29 @@ PanelWindow {
     property bool settled: false
     Timer { interval: 600; running: true; onTriggered: bar.settled = true }
     WlrLayershell.keyboardFocus: settled ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
-    Behavior on margins.top { NumberAnimation { duration: Theme.close; easing.type: Easing.OutCubic } }
-    Behavior on margins.bottom { NumberAnimation { duration: Theme.close; easing.type: Easing.OutCubic } }
+    Behavior on margins.top { NumberAnimation { duration: Theme.open; easing.type: Theme.curve; easing.overshoot: 0.8 } }
+    Behavior on margins.bottom { NumberAnimation { duration: Theme.open; easing.type: Theme.curve; easing.overshoot: 0.8 } }
 
+    Loader {
+        active: bar.overhang > 0
+        width: parent.width
+        height: bar.overhang
+        y: bar.atBottom ? 0 : bar.thick
+        sourceComponent: Drips {
+            seedText: bar.output
+            coloured: (Config.v["bar.wax"] ?? "accent") === "accent"
+            color: coloured ? Theme.tip : bar.plate
+            upwards: bar.atBottom
+        }
+    }
     Rectangle {
-        anchors.fill: parent
-        color: Qt.alpha(Theme.ground, Config.v["look.panel_opacity"] ?? 1)
+        id: strip
+        x: bar.gap
+        y: bar.atBottom ? bar.overhang : bar.gap
+        width: parent.width - bar.gap * 2
+        height: Theme.barHeight
+        radius: Theme.barStyle === "floating" ? Math.min(height / 2, Theme.radiusPanel) : 0
+        color: Theme.barStyle === "islands" ? "transparent" : bar.plate
         HoverHandler { id: hover }
 
         // Scrolling on an empty part of the bar changes workspace.
@@ -72,7 +96,7 @@ PanelWindow {
             id: left
             name: "left"
             output: bar.output
-            anchors { left: parent.left; leftMargin: Theme.s1; top: parent.top; bottom: parent.bottom }
+            anchors { left: parent.left; leftMargin: bar.gap > 0 ? 0 : Theme.s1; top: parent.top; bottom: parent.bottom }
             // Don't run into the middle group.
             limit: center.x - Theme.s3
         }
@@ -88,7 +112,7 @@ PanelWindow {
             id: right
             name: "right"
             output: bar.output
-            anchors { right: parent.right; rightMargin: Theme.s1; top: parent.top; bottom: parent.bottom }
+            anchors { right: parent.right; rightMargin: bar.gap > 0 ? 0 : Theme.s1; top: parent.top; bottom: parent.bottom }
         }
     }
 }

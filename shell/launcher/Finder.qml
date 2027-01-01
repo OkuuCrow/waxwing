@@ -75,7 +75,7 @@ Scope {
             return;
         }
 
-        const found = [].concat(webRows(text), appRows(typed), windowRows(typed), commandRows(typed), settingRows(typed));
+        const found = [].concat(webRows(text), todoRows(typed), appRows(typed), windowRows(typed), commandRows(typed), settingRows(typed));
         // Keep late results from the last letter if they still fit, or they'd
         // blink every time you type.
         const kept = rows.filter(one => one.late && Match.points(one.title, typed) > 0);
@@ -246,6 +246,14 @@ Scope {
                 list.push({ key: "setting:" + one.key, title: one.label, detail: qsTr("%1 settings").arg(one.page), icon: "settings", points: score, run: () => commands.settings(one.page), more: [] });
         }
         return list;
+    }
+
+    // ---- "todo buy milk tomorrow" puts it on the list
+    function todoRows(typed) {
+        const match = typed.match(/^(?:todo|to-do|remind me to|remember to)\s+(.+)$/i);
+        if (!match)
+            return [];
+        return [{ key: "todo", title: qsTr("Add \"%1\" to the list").arg(match[1]), detail: qsTr("To-do list"), icon: "todo", points: 190, run: () => Daemon.ask("todo.add", { text: match[1] }, (answer, error) => Daemon.happened(error ? "error" : "todo_added", error ? { text: error } : answer)), more: [] }];
     }
 
     // ---- Web searches: "w cats"

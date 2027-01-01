@@ -6,7 +6,7 @@ import Quickshell
 import qs.tokens
 import qs.parts
 
-Rectangle {
+Item {
     id: button
     property string output: ""
     property string panel: ""
@@ -22,7 +22,11 @@ Rectangle {
 
     height: parent?.height ?? Theme.barHeight
     implicitWidth: holder.childrenRect.width + pad * 2
-    color: open ? Theme.raised : hovered ? Qt.alpha(Theme.raised, 0.6) : "transparent"
+    // A hidden button must not leave a gap on the bar.
+    width: visible ? implicitWidth : 0
+    // One of the five colours from Theme.hue, for the icon.
+    property int hue: 0
+    readonly property color tint: Theme.lively === 0 ? Theme.ink : Theme.hue(hue)
     activeFocusOnTab: true
     Accessible.role: Accessible.Button
     Accessible.name: tip
@@ -44,6 +48,21 @@ Rectangle {
     onOutputChanged: register()
     onPanelChanged: register()
 
+    // The plate behind it. It pops up when you point at it, and gets
+    // squeezed when you press.
+    Rectangle {
+        id: back
+        anchors.fill: parent
+        anchors.topMargin: 3
+        anchors.bottomMargin: 3
+        radius: Math.min(height / 2, Theme.radiusButton)
+        color: button.open ? Theme.lit : Theme.raised
+        opacity: button.open ? 1 : button.hovered ? 0.7 : 0
+        scale: mouse.pressed ? 0.93 : button.open || button.hovered ? 1 : 0.82
+        Behavior on opacity { NumberAnimation { duration: Theme.quick } }
+        Behavior on scale { NumberAnimation { duration: Theme.quick; easing.type: Theme.curve; easing.overshoot: 2.2 } }
+        Behavior on color { ColorAnimation { duration: Theme.quick } }
+    }
     MouseArea {
         id: mouse
         anchors.fill: parent
@@ -71,6 +90,8 @@ Rectangle {
         x: button.pad
         width: childrenRect.width
         height: parent.height
+        scale: mouse.pressed ? 0.9 : 1
+        Behavior on scale { NumberAnimation { duration: Theme.quick; easing.type: Theme.curve; easing.overshoot: 3 } }
     }
     Rectangle {
         visible: button.activeFocus

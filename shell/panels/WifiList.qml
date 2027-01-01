@@ -10,12 +10,24 @@ Column {
     property var device
     property var asking: null       // the network we need a password for
     property string problem: ""
+    property var shared: null       // { name, rows } while a QR code is showing
     // Only look for networks while the list is open. It uses power.
     onVisibleChanged: {
         if (device)
             device.scannerEnabled = visible;
         asking = null;
         problem = "";
+        shared = null;
+    }
+    function share(name) {
+        if (shared?.name === name) {
+            shared = null;
+            return;
+        }
+        Daemon.ask("wifi.share", { name: name }, (rows, error) => {
+            problem = error ?? "";
+            shared = rows ? { name: name, rows: rows } : null;
+        });
     }
 
     readonly property var networks: {
@@ -55,6 +67,12 @@ Column {
                     anchors.verticalCenter: parent.verticalCenter
                 }
                 IconButton {
+                    visible: entry.modelData.connected
+                    icon: "qr"
+                    label: qsTr("Share %1").arg(entry.modelData.name)
+                    onClicked: root.share(entry.modelData.name)
+                }
+                IconButton {
                     visible: entry.modelData.known && !entry.modelData.connected
                     icon: "trash"
                     label: qsTr("Forget %1").arg(entry.modelData.name)
@@ -67,6 +85,15 @@ Column {
                     root.problem = qsTr("Couldn't join %1. Check the password and try again.").arg(entry.modelData.name);
                     root.asking = entry.modelData;
                 }
+            }
+            Column {
+                visible: root.shared?.name === entry.modelData.name
+                width: parent.width
+                spacing: Theme.s2
+                topPadding: Theme.s1
+                bottomPadding: Theme.s2
+                QrCode { anchors.horizontalCenter: parent.horizontalCenter; rows: root.shared?.rows ?? [] }
+                Label { width: parent.width; horizontalAlignment: Text.AlignHCenter; soft: true; small: true; text: qsTr("Point a phone's camera at this to join.") }
             }
             Row {
                 visible: root.asking === entry.modelData

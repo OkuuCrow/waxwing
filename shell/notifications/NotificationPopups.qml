@@ -14,6 +14,18 @@ PanelWindow {
     readonly property var shown: NotificationStore.popups.slice(0, NotificationStore.mostPopups)
     readonly property bool replying: Array.from(column.children).some(child => child.replying ?? false)
 
+    readonly property int wide: Math.round((Config.v["notifications.width"] ?? 360) * Theme.scale)
+    // A new one makes the bird hop.
+    property int before: 0
+    onShownChanged: {
+        if (shown.length > before) {
+            Shell.hop();
+            if (Config.v["sounds.notifications"] ?? true)
+                Sounds.play(shown[0]?.kind === "app" ? "chirp" : "tick");
+        }
+        before = shown.length;
+    }
+
     // Stays on the screen where the first one showed up.
     property string where: ""
     readonly property bool any: shown.length > 0
@@ -23,7 +35,7 @@ PanelWindow {
     visible: any && !NotificationStore.panelOpen
     color: "transparent"
     anchors { top: true; bottom: true; left: !atRight; right: atRight }
-    implicitWidth: Math.round(360 * Theme.scale) + Theme.s4 * 2
+    implicitWidth: window.wide + Theme.s4 * 2
     // Next to the bar, not under it, and never pushing windows around.
     exclusionMode: ExclusionMode.Normal
     exclusiveZone: 0
@@ -36,7 +48,7 @@ PanelWindow {
 
     Column {
         id: column
-        width: Math.round(360 * Theme.scale)
+        width: window.wide
         x: Theme.s4
         y: window.atTop ? Theme.s3 : parent.height - height - Theme.s3
         spacing: Theme.s2
@@ -51,6 +63,6 @@ PanelWindow {
                 onFoundChanged: if (found) entry = found
             }
         }
-        move: Transition { NumberAnimation { properties: "y"; duration: Theme.open; easing.type: Easing.OutCubic } }
+        move: Transition { NumberAnimation { properties: "y"; duration: Theme.open; easing.type: Theme.curve; easing.overshoot: 1 } }
     }
 }

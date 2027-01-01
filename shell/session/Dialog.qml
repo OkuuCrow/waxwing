@@ -43,14 +43,15 @@ PanelWindow {
     Behavior on part {
         NumberAnimation {
             duration: window.shown ? Theme.open : Theme.close
-            easing.type: Easing.OutCubic
+            easing.type: window.shown ? Theme.curve : Easing.InCubic
+            easing.overshoot: 1.4
         }
     }
 
     Rectangle {
         id: everything
         anchors.fill: parent
-        color: window.dim ? Qt.rgba(0, 0, 0, 0.35 * window.part) : "transparent"
+        color: window.dim ? Qt.rgba(0, 0, 0, 0.35 * Math.min(1, window.part)) : "transparent"
         MouseArea {
             anchors.fill: parent
             onClicked: if (window.clickAway) window.dismissed()
@@ -63,13 +64,14 @@ PanelWindow {
         height: holder.childrenRect.height + window.padding * 2
         x: Math.round((window.width - width) / 2)
         y: Math.round((window.height - height) / 2) + (1 - window.part) * Theme.s3
-        opacity: window.part
+        opacity: Math.min(1, window.part)
+        scale: Theme.playful ? 0.86 + window.part * 0.14 : 1
 
         Shadow {}
         Rectangle {
             anchors.fill: parent
             radius: Theme.radiusPanel
-            color: Theme.ground
+            color: Theme.plate
             MouseArea { anchors.fill: parent }   // so clicks in here don't close it
         }
         FocusScope {

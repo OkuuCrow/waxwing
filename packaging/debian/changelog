@@ -1,3 +1,35 @@
+waxwing (0.6.0-1) unstable; urgency=medium
+
+  * App icons from the KDE Store, and icon themes that show right away.
+
+ -- Jacob Holby <OkuuCrow@users.noreply.github.com>  Thu, 31 Dec 2026 23:50:00 +0000
+
+waxwing (0.5.0-1) unstable; urgency=medium
+
+  * Our own mouse cursors, cursors from the KDE Store, and switches for
+    everything that drips, burns and floats.
+
+ -- Jacob Holby <OkuuCrow@users.noreply.github.com>  Thu, 31 Dec 2026 23:30:00 +0000
+
+waxwing (0.4.0-1) unstable; urgency=medium
+
+  * New logo, a 3D bird, to-do list, forecast, focus candles, automations
+    and backups.
+
+ -- Jacob Holby <OkuuCrow@users.noreply.github.com>  Thu, 31 Dec 2026 22:00:00 +0000
+
+waxwing (0.3.0-1) unstable; urgency=medium
+
+  * A new look, many animations, our own wallpaper and more settings.
+
+ -- Jacob Holby <OkuuCrow@users.noreply.github.com>  Thu, 31 Dec 2026 18:00:00 +0000
+
+waxwing (0.2.0-1) unstable; urgency=medium
+
+  * Login screen, recording, drawing on screenshots, desktop widgets and more.
+
+ -- Jacob Holby <OkuuCrow@users.noreply.github.com>  Wed, 30 Dec 2026 20:00:00 +0000
+
 waxwing (0.1.0-1) unstable; urgency=medium
 
   * First release.

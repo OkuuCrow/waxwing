@@ -10,6 +10,25 @@ ListItem {
     readonly property bool isApp: (row.appId ?? "") !== ""
     signal dragging(bool on)
 
+    // The list draws the plate behind the chosen one.
+    color: hovered && !selected ? Qt.alpha(Theme.raised, 0.5) : "transparent"
+    readonly property var hues: ({ calculator: 1, clock: 1, folder: 3, file: 3, window: 2, workspace: 2, settings: 4, power: 0, lock: 0 })
+    tint: Theme.hue(hues[icon] ?? 2)
+
+    property real late: 0
+    transform: Translate { x: item.late * -26 }
+    opacity: 1 - item.late
+    function enter(place) {
+        wait.duration = Theme.ms(28 * place);
+        coming.restart();
+    }
+    SequentialAnimation {
+        id: coming
+        PropertyAction { target: item; property: "late"; value: 1 }
+        PauseAnimation { id: wait }
+        NumberAnimation { target: item; property: "late"; to: 0; duration: Theme.ms(260); easing.type: Easing.OutCubic }
+    }
+
     title: row.title ?? ""
     icon: row.icon ?? ""
     image: row.image ?? ""
@@ -22,7 +41,7 @@ ListItem {
         // Leave most of the room for the name.
         width: Math.min(implicitWidth, item.width * 0.42)
         text: item.row.detail ?? ""
-        soft: true
+        soft: !item.selected
         elide: Text.ElideMiddle
     }
     Label {
@@ -30,7 +49,6 @@ ListItem {
         anchors.verticalCenter: parent.verticalCenter
         leftPadding: Theme.s2
         text: qsTr("Tab for more")
-        soft: true
         small: true
     }
 

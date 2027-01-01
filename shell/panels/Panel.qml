@@ -16,8 +16,11 @@ PanelWindow {
     property int panelWidth: 360
     default property alias content: holder.data
     readonly property bool wanted: Shell.panel === name
+    // Next to a floating bar the panel floats too, with a gap in between.
+    readonly property bool loose: Theme.barGap > 0
+    readonly property int off: loose ? Theme.s2 : 0
     // The space we're allowed to use, so long panels scroll.
-    readonly property int room: height - Theme.s4
+    readonly property int room: height - Theme.s4 - off
 
     signal opened
 
@@ -52,19 +55,30 @@ PanelWindow {
         clip: true
         width: window.panelWidth + 40
         x: Math.round(Math.max(-14, Math.min(window.width - width + 14, window.hangFrom - width / 2)))
-        y: window.atBottom ? window.height - height : 0
+        y: window.atBottom ? window.height - height - window.off : window.off
         height: window.wanted ? body.height + 20 : 0
         Behavior on height {
             NumberAnimation {
                 duration: window.wanted ? Theme.open : Theme.close
-                easing.type: Easing.OutCubic
+                easing.type: window.wanted ? Theme.curve : Easing.InCubic
+                easing.overshoot: Theme.over * 0.7
             }
         }
 
         Shadow {
+            visible: Config.v["look.shadow"] ?? true
             anchors.fill: body
-            above: window.atBottom
-            below: !window.atBottom
+            above: window.atBottom || window.loose
+            below: !window.atBottom || window.loose
+        }
+        // When it bounces there would be a gap next to the bar for a moment.
+        Rectangle {
+            visible: !window.loose
+            x: body.x
+            width: body.width
+            y: window.atBottom ? body.y + body.height - 1 : 0
+            height: window.atBottom ? sheet.height - y : Math.max(0, body.y + 1)
+            color: body.color
         }
         Rectangle {
             id: body
@@ -72,19 +86,25 @@ PanelWindow {
             width: window.panelWidth
             height: holder.childrenRect.height + Theme.s3 * 2
             y: window.atBottom ? 20 : sheet.height - height - 20
-            color: Qt.alpha(Theme.ground, Config.v["look.panel_opacity"] ?? 1)
+            color: Qt.alpha(Theme.plate, Config.v["look.panel_opacity"] ?? 1)
+            border.width: Config.v["look.outline"] ? 1 : 0
+            border.color: Theme.line
             // Square where it meets the bar, round at the other end.
-            topLeftRadius: window.atBottom ? Theme.radiusPanel : 0
-            topRightRadius: window.atBottom ? Theme.radiusPanel : 0
-            bottomLeftRadius: window.atBottom ? 0 : Theme.radiusPanel
-            bottomRightRadius: window.atBottom ? 0 : Theme.radiusPanel
+            topLeftRadius: window.atBottom || window.loose ? Theme.radiusPanel : 0
+            topRightRadius: window.atBottom || window.loose ? Theme.radiusPanel : 0
+            bottomLeftRadius: window.atBottom && !window.loose ? 0 : Theme.radiusPanel
+            bottomRightRadius: window.atBottom && !window.loose ? 0 : Theme.radiusPanel
 
             MouseArea { anchors.fill: parent }   // so clicks in here don't close it
             FocusScope {
                 id: holder
                 focus: true
                 x: Theme.s3
-                y: Theme.s3
+                // What's inside comes a tiny bit later than the panel.
+                property real arrived: window.wanted || Theme.still ? 1 : 0
+                Behavior on arrived { NumberAnimation { duration: Theme.ms(window.wanted ? 380 : 120); easing.type: Easing.OutCubic } }
+                y: Theme.s3 - (1 - arrived) * (window.atBottom ? -22 : 22)
+                opacity: arrived
                 width: parent.width - Theme.s3 * 2
                 height: childrenRect.height
                 Keys.onEscapePressed: Shell.panel = ""

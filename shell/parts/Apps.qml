@@ -30,12 +30,49 @@ Singleton {
         if (name && name.startsWith("/"))
             return fileUrl(name);
         for (const one of [name, "application-x-executable"]) {
+            const ours = themed(one);
+            if (ours)
+                return fileUrl(ours);
             if (one && Quickshell.hasThemeIcon(one))
                 return Quickshell.iconPath(one);
         }
         // Not every icon theme has a picture for "some app", so draw one.
         return "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><g fill="none" stroke="#8a8d90" stroke-width="1.2">'
             + '<rect x="2" y="2.5" width="12" height="11" rx="2"/><path d="M2 6h12"/></g></svg>');
+    }
+
+    // ---- Icons from the theme you picked. Quickshell only reads the theme when
+    // it starts, so the daemon finds them for us. We collect names for a
+    // moment and ask for all of them together.
+    readonly property string theme: Config.v["look.icon_theme"] ?? ""
+    property var paths: ({})           // what we know: name -> file, or ""
+    property var wanted: ({})
+    onThemeChanged: paths = ({})
+    function themed(name) {
+        const path = paths[name ?? ""];
+        if (!name || theme === "" || path !== undefined)
+            return path ?? "";
+        wanted[name] = true;
+        Qt.callLater(askForIcons);
+        return "";
+    }
+    function askForIcons() {
+        const names = Object.keys(wanted);
+        const from = theme;
+        wanted = {};
+        if (names.length === 0 || from === "")
+            return;
+        Daemon.ask("icons.find", { names: names }, answer => {
+            if (answer && from === theme)
+                paths = Object.assign({}, paths, answer);
+        });
+    }
+    Connections {
+        target: Daemon
+        function onHappened(name) {
+            if (name === "icons_changed")
+                apps.paths = ({});
+        }
     }
 
     function same(a, b) {

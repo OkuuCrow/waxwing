@@ -79,6 +79,13 @@ Column {
     SettingLines {
         width: parent.width
         page: "Wallpaper"
+        without: ["wallpaper.transition"]
+    }
+    PictureChoice {
+        visible: Config.v["wallpaper.program"] !== "other"
+        width: parent.width
+        setting: "wallpaper.transition"
+        picture: ChangePreview {}
     }
 
     // ---- A different picture on one monitor

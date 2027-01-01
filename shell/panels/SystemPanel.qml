@@ -43,6 +43,7 @@ Panel {
             Meter {
                 width: parent.width
                 title: qsTr("CPU")
+                hue: 1
                 detail: (panel.info.cpu?.name ?? "").replace(/\(R\)|\(TM\)|CPU|[0-9]+-Core Processor|Processor/g, "").replace(/ +/g, " ").trim()
                 value: (panel.info.cpu?.use ?? 0) + "%"
                 temp: panel.info.cpu?.temp
@@ -67,7 +68,8 @@ Panel {
                                 width: parent.width
                                 height: Math.max(1, parent.height * (cores.list[parent.index] ?? 0) / 100)
                                 radius: 1
-                                color: Theme.inkSoft
+                                color: Theme.lively === 0 ? Theme.inkSoft : Theme.hue(1)
+                                Behavior on height { NumberAnimation { duration: Theme.ms(400) } }
                             }
                         }
                     }
@@ -83,6 +85,7 @@ Panel {
                     readonly property var gpu: panel.info.gpus?.[index] ?? ({})
                     width: parent.width
                     title: qsTr("GPU")
+                    hue: 2
                     detail: gpu.model || gpu.name || ""
                     value: gpu.asleep ? qsTr("asleep") : gpu.use === null || gpu.use === undefined ? "" : Math.round(gpu.use) + "%"
                     temp: gpu.temp
@@ -113,6 +116,7 @@ Panel {
             Meter {
                 width: parent.width
                 title: qsTr("RAM")
+                hue: 3
                 detail: qsTr("%1 of %2").arg(Format.size(panel.info.ram?.used)).arg(Format.size(panel.info.ram?.total))
                 value: (panel.info.ram?.use ?? 0) + "%"
                 temp: panel.info.ram?.temp

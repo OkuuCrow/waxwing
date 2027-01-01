@@ -78,7 +78,9 @@ pub fn ask(cmd: &str, args: Value) -> Result<Value, String> {
     let stream = UnixStream::connect(socket_path())
         .map_err(|_| "Waxwing isn't running. Start it with: waxwing start".to_string())?;
     // Some answers take a while (making thumbnails), so wait up to 30 seconds.
-    stream.set_read_timeout(Some(Duration::from_secs(30))).ok();
+    // Downloads get longer.
+    let wait = if cmd.ends_with(".install") || cmd.ends_with(".import") { 1000 } else { 30 };
+    stream.set_read_timeout(Some(Duration::from_secs(wait))).ok();
 
     let mut writer = stream.try_clone().map_err(|e| e.to_string())?;
     let request = json!({ "id": 1, "cmd": cmd, "args": args });

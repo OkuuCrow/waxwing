@@ -3,6 +3,7 @@
 //! Each new file is checked with "niri validate" before it replaces the old
 //! one, so a mistake here can't break somebody's session.
 
+use crate::effects;
 use crate::settings::Settings;
 use crate::util;
 use serde_json::Value;
@@ -62,7 +63,10 @@ pub fn base(settings: &Settings, version: (u32, u32)) -> String {
 
     let cursor = settings.text("look.cursor_theme");
     let theme = if cursor.is_empty() { String::new() } else { format!(" xcursor-theme {};", quote(&cursor)) };
-    add(&format!("cursor {{{theme} xcursor-size {}; }}", settings.number("look.cursor_size")));
+    let typing = if settings.flag("input.hide_typing") { " hide-when-typing;" } else { "" };
+    let wait = settings.number("input.hide_seconds");
+    let idle = if wait > 0.0 { format!(" hide-after-inactive-ms {};", wait * 1000.0) } else { String::new() };
+    add(&format!("cursor {{{theme} xcursor-size {};{typing}{idle} }}", settings.number("look.cursor_size")));
 
     // ---- Keyboard, mouse and touchpad
     add("input {");
@@ -75,20 +79,51 @@ pub fn base(settings: &Settings, version: (u32, u32)) -> String {
     }
     add(&format!("        repeat-delay {}", settings.number("input.repeat_delay")));
     add(&format!("        repeat-rate {}", settings.number("input.repeat_rate")));
-    add("        numlock");
+    if settings.flag("input.numlock") {
+        add("        numlock");
+    }
     add("    }");
+    let speed = number(settings.number("input.pointer_speed"));
+    // Each of these is one word in niri's config: there or not there.
     add("    touchpad {");
-    if settings.flag("input.tap") {
-        add("        tap");
+    for (on, word) in [
+        (settings.flag("input.tap"), "tap"),
+        (settings.flag("input.natural_scroll"), "natural-scroll"),
+        (settings.flag("input.while_typing"), "dwt"),
+        (!settings.flag("input.with_mouse"), "disabled-on-external-mouse"),
+        (settings.flag("input.left_handed"), "left-handed"),
+        (settings.flag("input.middle_click"), "middle-emulation"),
+    ] {
+        if on {
+            add(&format!("        {word}"));
+        }
     }
-    if settings.flag("input.natural_scroll") {
-        add("        natural-scroll");
-    }
-    add(&format!("        accel-speed {}", number(settings.number("input.pointer_speed"))));
+    add(&format!("        drag {}", settings.flag("input.tap_drag")));
+    add(&format!("        scroll-method {}", quote(&settings.text("input.touchpad_scroll"))));
+    add(&format!("        scroll-factor {}", number(settings.number("input.scroll_speed"))));
+    add(&format!("        accel-speed {speed}"));
     add("    }");
-    add(&format!("    mouse {{ accel-speed {}; }}", number(settings.number("input.pointer_speed"))));
+    add("    mouse {");
+    for (on, word) in [
+        (settings.flag("input.mouse_natural"), "natural-scroll"),
+        (settings.flag("input.mouse_flat"), "accel-profile \"flat\""),
+        (settings.flag("input.left_handed"), "left-handed"),
+        (settings.flag("input.middle_click"), "middle-emulation"),
+    ] {
+        if on {
+            add(&format!("        {word}"));
+        }
+    }
+    add(&format!("        accel-speed {speed}"));
+    add("    }");
     if settings.flag("windows.focus_follows_mouse") {
         add("    focus-follows-mouse max-scroll-amount=\"0%\"");
+    }
+    if settings.flag("windows.pointer_follows") {
+        add("    warp-mouse-to-focus");
+    }
+    if settings.flag("windows.back_and_forth") {
+        add("    workspace-auto-back-and-forth");
     }
     add("}");
     if !settings.flag("windows.hot_corner") {
@@ -103,6 +138,17 @@ pub fn base(settings: &Settings, version: (u32, u32)) -> String {
     add(&format!("    center-focused-column {}", quote(&settings.text("windows.center"))));
     add(&format!("    default-column-width {{ proportion {}; }}", number(settings.number("windows.default_width"))));
     add("    preset-column-widths { proportion 0.33333; proportion 0.5; proportion 0.66667; }");
+    if settings.flag("windows.center_single") {
+        add("    always-center-single-column");
+    }
+    if settings.flag("windows.empty_above") {
+        add("    empty-workspace-above-first");
+    }
+    let outer = settings.number("windows.outer_gap");
+    if outer != 0.0 {
+        add(&format!("    struts {{ left {outer}; right {outer}; top {outer}; bottom {outer}; }}"));
+    }
+    add(&format!("    tab-indicator {{ position {}; hide-when-single-tab; width 4; gap 6; corner-radius 2; }}", quote(&settings.text("windows.tabs_side"))));
     add("    focus-ring { off; }");
     if border > 0.0 {
         add(&format!("    border {{ on; width {border}; }}"));
@@ -110,24 +156,29 @@ pub fn base(settings: &Settings, version: (u32, u32)) -> String {
         add("    border { off; }");
     }
     if settings.flag("windows.shadow") {
-        add("    shadow { on; softness 24; spread 2; offset x=0 y=6; color \"#0005\"; }");
+        let size = settings.number("windows.shadow_size");
+        add(&format!("    shadow {{ on; softness {size}; spread {}; offset x=0 y={}; color \"#0006\"; }}", number(size / 8.0), number(size / 4.0)));
     }
     add("}");
 
-    // ---- Movement
-    match settings.text("look.motion").as_str() {
-        "off" => add("animations { off; }"),
-        "reduced" => add("animations { slowdown 0.5; }"),
-        _ => {
-            add("animations {");
-            add("    workspace-switch { spring damping-ratio=1.0 stiffness=900 epsilon=0.0001; }");
-            add("    horizontal-view-movement { spring damping-ratio=1.0 stiffness=850 epsilon=0.0001; }");
-            add("    window-movement { spring damping-ratio=1.0 stiffness=850 epsilon=0.0001; }");
-            add("    window-resize { spring damping-ratio=1.0 stiffness=850 epsilon=0.0001; }");
-            add("    window-open { duration-ms 150; curve \"ease-out-expo\"; }");
-            add("    window-close { duration-ms 110; curve \"ease-out-quad\"; }");
-            add("}");
-        }
+    // ---- Movement. How windows open and close is in palette.kdl, because
+    // those animations use your colours.
+    let motion = settings.text("look.motion");
+    if motion == "off" {
+        add("animations { off; }");
+    } else {
+        let speed = settings.number("look.speed").max(0.1) * if motion == "reduced" { 2.0 } else { 1.0 };
+        // Less damping means it swings a bit before it stops.
+        let playful = motion == "playful";
+        let (far, near) = if playful { ("0.78", "0.72") } else { ("1.0", "1.0") };
+        add("animations {");
+        add(&format!("    slowdown {}", number(1.0 / speed)));
+        add(&format!("    workspace-switch {{ spring damping-ratio={far} stiffness={} epsilon=0.0001; }}", if playful { 620 } else { 900 }));
+        add(&format!("    horizontal-view-movement {{ spring damping-ratio={far} stiffness={} epsilon=0.0001; }}", if playful { 640 } else { 850 }));
+        add(&format!("    window-movement {{ spring damping-ratio={near} stiffness={} epsilon=0.0001; }}", if playful { 600 } else { 850 }));
+        add(&format!("    overview-open-close {{ spring damping-ratio={far} stiffness=700 epsilon=0.0001; }}"));
+        add("    window-resize { spring damping-ratio=1.0 stiffness=850 epsilon=0.0001; }");
+        add("}");
     }
 
     // ---- Our own surfaces. See their names with: niri msg layers
@@ -135,7 +186,7 @@ pub fn base(settings: &Settings, version: (u32, u32)) -> String {
     add("    match namespace=\"^(waxwing-wallpaper|wallpaper|awww-daemon.*|swww-daemon.*)$\"");
     add("    place-within-backdrop true");
     add("}");
-    add("overview { workspace-shadow { off; }; }");
+    add(&format!("overview {{ zoom {}; workspace-shadow {{ off; }}; }}", number(settings.number("windows.overview_zoom"))));
     if new {
         add("layer-rule {");
         add("    match namespace=\"^waxwing-launcher$\"");
@@ -168,6 +219,15 @@ pub fn base(settings: &Settings, version: (u32, u32)) -> String {
     add("    match app-id=\"^waxwing-settings$\"");
     add("    open-floating true");
     add("}");
+
+    let others = settings.number("windows.fade_others");
+    if others < 1.0 {
+        add("window-rule {");
+        add("    match is-focused=false");
+        add(&format!("    opacity {}", number(others)));
+        add("    draw-border-with-background false");
+        add("}");
+    }
 
     if settings.flag("lock.on_lid_close") {
         add("switch-events { lid-close { spawn \"waxwing\" \"lock\"; }; }");
@@ -217,8 +277,16 @@ pub fn shortcuts(settings: &Settings) -> String {
     text
 }
 
-pub fn palette(colours: &Value) -> String {
+pub fn palette(settings: &Settings, colours: &Value) -> String {
     let get = |name: &str| colours[name].as_str().unwrap_or("#808080").to_string();
+    // The border can fade from the red of a waxwing's wing to its yellow tail.
+    let border = if settings.text("windows.border_style") == "two" {
+        let angle = settings.number("windows.border_angle");
+        format!("active-gradient from=\"{}\" to=\"{}\" angle={angle} relative-to=\"window\" in=\"oklab\"", get("tip"), get("tail"))
+    } else {
+        String::new()
+    };
+    let effects = effects::kdl(settings, colours, hour());
     format!(
         r##"// Made by Waxwing from your wallpaper.
 layout {{
@@ -226,6 +294,7 @@ layout {{
         active-color "{tip}"
         inactive-color "{line}"
         urgent-color "{tail}"
+        {border}
     }}
     focus-ring {{ active-color "{tip}"; inactive-color "{line}"; urgent-color "{tail}"; }}
     insert-hint {{ color "{tip}80"; }}
@@ -235,13 +304,18 @@ overview {{ backdrop-color "{ground}"; }}
 recent-windows {{
     highlight {{ active-color "{tip}"; urgent-color "{tail}"; }}
 }}
-"##,
+{effects}"##,
         tip = get("tip"),
         line = get("line"),
         tail = get("tail"),
         soft = get("ink_soft"),
         ground = get("ground"),
     )
+}
+
+/// Hours since 1970. "Surprise me" uses it to pick another effect each hour.
+pub fn hour() -> usize {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|time| time.as_secs() as usize / 3600).unwrap_or(0)
 }
 
 /// One rule as KDL text. The Settings app shows this too.
@@ -478,6 +552,21 @@ mod tests {
             ("windows.shadow", json!(true)),
             ("windows.hot_corner", json!(false)),
             ("windows.focus_follows_mouse", json!(true)),
+            ("windows.pointer_follows", json!(true)),
+            ("windows.back_and_forth", json!(true)),
+            ("windows.empty_above", json!(true)),
+            ("windows.outer_gap", json!(-6)),
+            ("windows.fade_others", json!(0.85)),
+            ("windows.tabs_side", json!("bottom")),
+            ("input.with_mouse", json!(false)),
+            ("input.left_handed", json!(true)),
+            ("input.middle_click", json!(true)),
+            ("input.mouse_flat", json!(true)),
+            ("input.mouse_natural", json!(true)),
+            ("input.touchpad_scroll", json!("edge")),
+            ("input.hide_typing", json!(true)),
+            ("input.hide_seconds", json!(5)),
+            ("look.speed", json!(1.4)),
             ("input.layouts", json!("us,ru")),
             ("look.cursor_theme", json!("Adwaita")),
             ("windows.shortcuts", json!([{ "keys": "Mod+Shift+G", "run": "echo \"hi\"", "name": "Say hi" }])),
@@ -489,10 +578,12 @@ mod tests {
         fs::write(folder.join("config.kdl"), MAIN).unwrap();
         let colours = crate::palette::from_color("#3080c0", &crate::palette::Options { dark: true, strength: 0.6, high_contrast: false }).unwrap();
         let write = |name: &str, text: String| fs::write(folder.join("generated").join(name), text).unwrap();
-        write("base.kdl", base(&settings, (26, 12)));
-        write("binds.kdl", binds(&settings, (26, 12)));
+        // Write what this niri understands, so older ones can be tested too.
+        let version = crate::niri::version();
+        write("base.kdl", base(&settings, version));
+        write("binds.kdl", binds(&settings, version));
         write("shortcuts.kdl", shortcuts(&settings));
-        write("palette.kdl", palette(&colours));
+        write("palette.kdl", palette(&settings, &colours));
         write("rules.kdl", rules(&settings));
         write("outputs.kdl", outputs(&settings, &["DP-1".into()]));
         let output = std::process::Command::new("niri").arg("validate").arg("-c").arg(folder.join("config.kdl")).output().unwrap();

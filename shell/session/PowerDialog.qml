@@ -122,6 +122,7 @@ Dialog {
                     required property int index
                     width: list.width
                     icon: modelData.icon
+                    tint: modelData.what === "shutdown" ? Theme.hot : Theme.hue([3, 4, 1, 2][index] ?? 0)
                     title: modelData.text
                     selected: dialog.selected === index
                     activeFocusOnTab: false

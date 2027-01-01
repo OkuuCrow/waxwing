@@ -946,6 +946,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "740e594f0899d249fa3a476bb2bdb6e1854ab64aa7729113a19b16db138a0a1c"
 
 [[package]]
+name = "qrcode"
+version = "0.14.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d68782463e408eb1e668cf6152704bd856c78c5b6417adaee3203d8f4c1fc9ec"
+
+[[package]]
 name = "quick-error"
 version = "2.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1393,7 +1399,7 @@ dependencies = [
 
 [[package]]
 name = "waxwing-cli"
-version = "0.1.0"
+version = "0.6.0"
 dependencies = [
  "chrono",
  "clap",
@@ -1405,14 +1411,14 @@ dependencies = [
 
 [[package]]
 name = "waxwing-proto"
-version = "0.1.0"
+version = "0.6.0"
 dependencies = [
  "serde_json",
 ]
 
 [[package]]
 name = "waxwingd"
-version = "0.1.0"
+version = "0.6.0"
 dependencies = [
  "base64",
  "chrono",
@@ -1421,6 +1427,7 @@ dependencies = [
  "libc",
  "libloading",
  "notify",
+ "qrcode",
  "rrule",
  "serde_json",
  "signal-hook",

@@ -47,7 +47,7 @@ the release:
 
 ```
 packaging/make-source.sh --deb
-gh release create v0.1.0 dist/waxwing*
+gh release create v0.6.0 dist/waxwing*
 ```
 
 Then:
@@ -59,7 +59,7 @@ osc mkpac waxwing
 cp ~/waxwing/packaging/obs/_service waxwing/
 cd waxwing
 osc add _service
-osc commit -m "Waxwing 0.1.0"
+osc commit -m "Waxwing 0.6.0"
 osc results
 ```
 

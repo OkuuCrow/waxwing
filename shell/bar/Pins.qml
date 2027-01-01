@@ -37,6 +37,14 @@ Item {
         return list;
     }
 
+    // Icons near the pointer grow a bit.
+    HoverHandler { id: pointer }
+    function nearTo(item) {
+        if (!pointer.hovered || !Theme.playful || !(Config.v["pins.magnify"] ?? true))
+            return 0;
+        return Math.max(0, 1 - Math.abs(item.x + item.width / 2 - pointer.point.position.x) / 62);
+    }
+
     function pin(id, place) {
         const list = pinned.filter(other => !Apps.same(other, id));
         list.splice(place ?? list.length, 0, id);
@@ -57,6 +65,7 @@ Item {
                 appId: modelData
                 pinned: true
                 output: root.output
+                near: root.nearTo(this)
                 onUnpin: root.unpin(modelData)
                 onMoveTo: place => root.pin(modelData, Math.max(0, Math.min(root.pinned.length - 1, index + place)))
             }
@@ -71,6 +80,7 @@ Item {
                 required property string modelData
                 appId: modelData
                 output: root.output
+                near: root.nearTo(this)
                 onPin: root.pin(modelData)
             }
         }

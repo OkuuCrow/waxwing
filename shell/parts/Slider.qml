@@ -44,32 +44,42 @@ Item {
     Keys.onDownPressed: nudge(-1)
     Keys.onUpPressed: nudge(1)
 
+    // The line. The full part has your colour in it.
     Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         width: parent.width
-        height: 4
-        radius: 2
+        height: Theme.lively > 0 ? 8 : 4
+        radius: height / 2
         color: Theme.line
         Rectangle {
-            width: slider.place * parent.width
+            width: Math.max(parent.height, slider.place * (parent.width - 8) + 4)
             height: parent.height
-            radius: 2
-            color: Theme.inkSoft
+            radius: height / 2
+            color: Theme.lively > 0 ? Theme.tip : Theme.inkSoft
+            gradient: Theme.lively === 2 ? warm : null
+            Gradient {
+                id: warm
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0; color: Theme.blend(Theme.tip, Theme.tail, 0.75) }
+                GradientStop { position: 1; color: Theme.tip }
+            }
         }
     }
     Rectangle {
         id: knob
-        property int radius_: 3
         anchors.verticalCenter: parent.verticalCenter
         x: slider.place * (parent.width - width)
-        width: 6
+        width: Theme.lively > 0 ? 8 : 6
         height: 18
-        radius: 3
-        color: Theme.tip
+        radius: width / 2
+        color: Theme.lively > 0 ? Theme.ink : Theme.tip
+        scale: mouse.pressed ? 1.3 : mouse.containsMouse ? 1.12 : 1
+        Behavior on scale { NumberAnimation { duration: Theme.quick; easing.type: Theme.curve; easing.overshoot: 3 } }
     }
     MouseArea {
         id: mouse
         anchors.fill: parent
+        hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         preventStealing: true
         function at(x) {

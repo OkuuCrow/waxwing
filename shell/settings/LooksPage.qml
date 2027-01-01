@@ -1,4 +1,5 @@
-// Saves how everything looks in one file, and opens files from other people.
+// Ready-made looks, a button that rolls the dice, and saving or opening looks
+// as files.
 
 import QtQuick
 import Quickshell
@@ -86,9 +87,65 @@ Column {
         }
     }
 
+    // ---- Looks that come with Waxwing
+    property var ready: []
+    property string used: ""           // the last one you clicked
+    property int steps: 0              // how often you can press Undo
+    Component.onCompleted: Daemon.ask("look.ready", {}, answer => ready = answer ?? [])
+    function use(id) {
+        Daemon.ask(id === "" ? "look.surprise" : "look.use", { id: id }, (answer, error) => {
+            openProblem = error ?? "";
+            if (error)
+                return;
+            used = id;
+            steps += 1;
+        });
+    }
+    Label {
+        width: parent.width
+        bottomPadding: Theme.s2
+        soft: true
+        wrapMode: Text.WordWrap
+        text: qsTr("These change shapes and animations. Your wallpaper, colours and what's on the bar stay.")
+    }
+    Grid {
+        id: grid
+        width: parent.width
+        columns: Math.max(2, Math.floor(width / (200 * Theme.scale)))
+        spacing: Theme.s3
+        Repeater {
+            model: page.ready
+            Tile {
+                id: tile
+                required property var modelData
+                width: Math.floor((grid.width - (grid.columns - 1) * grid.spacing) / grid.columns)
+                title: modelData.name
+                detail: modelData.about
+                chosen: page.used === modelData.id
+                onClicked: page.use(modelData.id)
+                MiniDesktop { anchors.fill: parent; original: true; look: tile.modelData.settings; busy: tile.busy }
+            }
+        }
+    }
+    Row {
+        topPadding: Theme.s3
+        spacing: Theme.s2
+        Btn { primary: true; icon: "dice"; text: qsTr("Surprise me"); onClicked: page.use("") }
+        Btn {
+            visible: page.steps > 0
+            text: qsTr("Undo")
+            icon: "undo"
+            onClicked: Daemon.ask("look.undo", {}, (answer, error) => {
+                page.steps -= 1;
+                page.used = "";
+                page.openProblem = error ?? "";
+            })
+        }
+    }
+
     Section {
         width: parent.width
-        topPadding: 0
+        topPadding: Theme.s4 * 1.5
         title: qsTr("Save how it looks now")
         help: qsTr("Puts the colours, the bar, fonts, gaps and the wallpaper in one file. Your location, shortcuts and commands stay out of it, so it's fine to share.")
     }

@@ -38,6 +38,20 @@ Column {
         { id: "caffeine", name: qsTr("Keep awake"), about: qsTr("Stops the screen from turning off.") },
         { id: "nightlight", name: qsTr("Night light"), about: qsTr("Switches it on and off.") },
         { id: "picker", name: qsTr("Colour picker"), about: qsTr("Copies a colour from the screen.") },
+        { id: "capture", name: qsTr("Capture"), about: qsTr("Screenshots, recording, text and colours from the screen.") },
+        { id: "notes", name: qsTr("Notes"), about: qsTr("A quick place to write things down.") },
+        { id: "drives", name: qsTr("Drives"), about: qsTr("Shows up while a USB stick or card is plugged in.") },
+        { id: "updates", name: qsTr("Updates"), about: qsTr("Shows up when there are some. Turn on looking in Extras.") },
+        { id: "arrangements", name: qsTr("Saved workspaces"), about: qsTr("Opens a group of apps in the same columns.") },
+        { id: "phone", name: qsTr("Phone"), about: qsTr("Your phone's battery, and sending things to it. Needs KDE Connect.") },
+        { id: "screentime", name: qsTr("Screen time"), about: qsTr("How long you used each app. Off until you turn it on.") },
+        { id: "todo", name: qsTr("To-do list"), about: qsTr("What's left to do.") },
+        { id: "focus", name: qsTr("Focus"), about: qsTr("Burn a candle while you work.") },
+        { id: "weather", name: qsTr("Weather"), about: qsTr("Shows up once the forecast is on.") },
+        { id: "bars", name: qsTr("Dancing bars"), about: qsTr("They move with the music. Needs cava.") },
+        { id: "battery", name: qsTr("Battery"), about: qsTr("Opens how it did today and how worn it is.") },
+        { id: "game", name: qsTr("Game mode"), about: qsTr("Turns off what gets in the way of a game.") },
+        { id: "keyboard", name: qsTr("On-screen keyboard"), about: qsTr("For touch screens. Needs wvkbd.") },
         { id: "space", name: qsTr("Space"), about: qsTr("An empty gap. You can add more than one.") }
     ]
     // Script widgets and plugins can go on the bar too.

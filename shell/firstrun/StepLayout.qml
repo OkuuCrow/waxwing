@@ -1,4 +1,4 @@
-// Step 2: the bar and the size of the text.
+// Step 3: the bar and the size of the text.
 
 import QtQuick
 import qs.tokens

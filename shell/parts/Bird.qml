@@ -9,6 +9,8 @@ Image {
     id: bird
     property bool asleep: false
     property color color: Theme.ink
+    // The crest is the flame from niri's logo, so it can have its own colour.
+    property color crest: color
     property int size: 18
 
     width: size
@@ -16,7 +18,8 @@ Image {
     sourceSize: Qt.size(size * Screen.devicePixelRatio, size * Screen.devicePixelRatio)
     source: {
         const svg = file.text();
-        return svg ? "data:image/svg+xml;utf8," + encodeURIComponent(svg.split("#241f1c").join("#" + color.toString().slice(-6))) : "";
+        const code = one => "#" + one.toString().slice(-6);
+        return svg ? "data:image/svg+xml;utf8," + encodeURIComponent(svg.split("#241f1c").join(code(color)).replace("<path", '<path fill="' + code(crest) + '"')) : "";
     }
 
     FileView {

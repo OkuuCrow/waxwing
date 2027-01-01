@@ -193,6 +193,18 @@ pub fn apply_look(path: &Path) -> Done {
     Ok(())
 }
 
+pub fn list_looks(as_json: bool) -> Done {
+    let looks = ask("look.ready", json!({}))?;
+    if as_json {
+        say_json(&looks);
+        return Ok(());
+    }
+    for look in items(&looks) {
+        say(format!("{:<12} {}", text(look, "id"), text(look, "about")));
+    }
+    Ok(())
+}
+
 pub fn undo_look() -> Done {
     tell("look.undo", json!({}))?;
     say("Your old look is back.");

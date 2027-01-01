@@ -18,9 +18,18 @@ BarButton {
     readonly property bool focused: open_.some(w => w.is_focused)
     readonly property int size: Config.v["pins.icon_size"] ?? 20
     pad: 6
+    // How close the pointer is: 1 is right on it, 0 is far away.
+    property real near: 0
+    // Jumps until the app's window shows up, or for a few seconds.
+    property bool starting: false
+    onOpen_Changed: starting = false
+    Timer { interval: 5000; running: button.starting; onTriggered: button.starting = false }
     tip: open_.length === 1 ? open_[0].title || Apps.name(appId) : Apps.name(appId)
 
-    onClicked: Apps.focusOrLaunch(appId)
+    onClicked: {
+        starting = open_.length === 0 && !Theme.still;
+        Apps.focusOrLaunch(appId);
+    }
     onMiddleClicked: Apps.launch(entry)
     onRightClicked: menu.openAt(button)
     onScrolled: if (open_.length > 0) Apps.focusOrLaunch(appId)
@@ -31,8 +40,20 @@ BarButton {
         appId: button.appId
         size: button.size
         anchors.verticalCenter: parent.verticalCenter
-        anchors.verticalCenterOffset: -1
+        anchors.verticalCenterOffset: -2
         opacity: file.containsDrag ? 0.5 : 1
+        transformOrigin: Item.Center
+        scale: 1 + button.near * button.near * 0.42
+        Behavior on scale { NumberAnimation { duration: Theme.ms(110) } }
+        transform: Translate { id: lift }
+        SequentialAnimation {
+            loops: Animation.Infinite
+            running: button.starting
+            onStopped: lift.y = 0
+            NumberAnimation { target: lift; property: "y"; to: -7; duration: Theme.ms(170); easing.type: Easing.OutQuad }
+            NumberAnimation { target: lift; property: "y"; to: 0; duration: Theme.ms(170); easing.type: Easing.InQuad }
+            PauseAnimation { duration: Theme.ms(120) }
+        }
     }
     // A short line for each window, up to three.
     Row {
@@ -41,10 +62,12 @@ BarButton {
         Repeater {
             model: Math.min(3, button.open_.length)
             Rectangle {
-                width: button.open_.length === 1 ? 10 : 5
-                height: 2
-                radius: 1
+                width: button.open_.length > 1 ? 5 : button.focused ? 14 : 6
+                height: 3
+                radius: 1.5
                 color: button.focused ? Theme.tip : Theme.inkSoft
+                Behavior on width { NumberAnimation { duration: Theme.open; easing.type: Theme.curve; easing.overshoot: 2.5 } }
+                Behavior on color { ColorAnimation { duration: Theme.quick } }
             }
         }
     }

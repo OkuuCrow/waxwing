@@ -13,7 +13,8 @@ Dialog {
     needsKeyboard: false    // and keep using everything else
 
     readonly property var steps: [
-        { file: "StepLook.qml", title: qsTr("Pick a look"), about: qsTr("The colours come from the picture.") },
+        { file: "StepLook.qml", title: qsTr("Pick a picture"), about: qsTr("The colours come from it.") },
+        { file: "StepMood.qml", title: qsTr("How should it feel?"), about: qsTr("Point at one to see it move. You can change every part of it later.") },
         { file: "StepLayout.qml", title: qsTr("Set up the bar"), about: qsTr("There's a lot more of this in Settings.") },
         { file: "StepPins.qml", title: qsTr("Pin some apps"), about: qsTr("Pinned apps are always on the bar.") },
         { file: "StepKeys.qml", title: qsTr("Ten shortcuts worth knowing"), about: "" }
@@ -31,9 +32,11 @@ Dialog {
 
         Item {
             width: parent.width
-            height: heading.height
+            height: Math.max(heading.height, bird.height)
+            Waxwing { id: bird; size: Math.round(66 * Theme.scale) }
             Label {
                 id: heading
+                anchors { left: bird.right; leftMargin: Theme.s2; verticalCenter: parent.verticalCenter }
                 text: dialog.steps[dialog.step].title
                 heading: true
             }
@@ -56,7 +59,7 @@ Dialog {
         // The same height for every step, so the buttons stay put.
         Loader {
             width: parent.width
-            height: Math.min(Math.round(330 * Theme.scale), dialog.room - heading.height - Theme.control * 3)
+            height: Math.min(Math.round(330 * Theme.scale), dialog.room - bird.height - Theme.control * 3)
             source: dialog.steps[dialog.step].file
         }
         Item { width: 1; height: Theme.s3 }

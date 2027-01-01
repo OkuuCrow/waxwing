@@ -12,7 +12,7 @@
 %global debug_package %{nil}
 
 Name:           waxwing
-Version:        0.1.0
+Version:        0.6.0
 Release:        1%{?dist}
 Summary:        Desktop environment built on the niri window manager
 # The programs are GPL-3.0-or-later. The logo is CC-BY-SA-4.0 and the fonts
@@ -32,7 +32,6 @@ BuildRequires:  systemd-rpm-macros
 Requires:       niri >= 26.04
 Requires:       quickshell >= 0.3.0
 Requires:       hicolor-icon-theme
-Requires:       swaybg
 Requires:       wireplumber
 Requires:       wl-clipboard
 Requires:       xdg-utils
@@ -49,7 +48,18 @@ Recommends:     nautilus
 Recommends:     NetworkManager
 Recommends:     bluez
 Recommends:     upower
+Recommends:     grim
+Recommends:     slurp
+Recommends:     udisks2
+Recommends:     wf-recorder
+Suggests:       cava
 Suggests:       ddcutil
+Suggests:       ffmpeg-free
+Suggests:       greetd
+Suggests:       swaybg
+Suggests:       tesseract
+Suggests:       unzip
+Suggests:       zbar
 Suggests:       gnome-control-center
 Suggests:       qt6ct
 Suggests:       %{name}-doc
@@ -115,6 +125,7 @@ other, as plain Markdown files.
 
 %check
 desktop-file-validate %{buildroot}%{_datadir}/applications/waxwing-settings.desktop
+desktop-file-validate %{buildroot}%{_datadir}/applications/waxwing-annotate.desktop
 cargo test --release --locked
 
 %post
@@ -132,6 +143,7 @@ cargo test --release --locked
 %{_bindir}/waxwing
 %{_bindir}/waxwingd
 %{_bindir}/waxwing-session
+%{_bindir}/waxwing-greeter
 %{_userunitdir}/waxwing.target
 %{_userunitdir}/waxwingd.service
 %{_userunitdir}/waxwing-shell.service
@@ -139,12 +151,17 @@ cargo test --release --locked
 %{_userpresetdir}/80-waxwing.preset
 %dir %{_datadir}/waxwing
 %dir %{_datadir}/waxwing/data
+%{_datadir}/icons/Waxwing
+%{_datadir}/icons/Waxwing-Light
 %{_datadir}/waxwing/assets
 %{_datadir}/waxwing/nvidia
+%{_datadir}/waxwing/greeter
 %{_datadir}/waxwing/shell
+%{_datadir}/waxwing/data/effects
 %{_datadir}/waxwing/data/templates
 %{_datadir}/waxwing/data/*.*
 %{_datadir}/applications/waxwing-settings.desktop
+%{_datadir}/applications/waxwing-annotate.desktop
 %{_datadir}/fonts/waxwing
 %{_datadir}/icons/hicolor/scalable/apps/waxwing.svg
 %{_datadir}/icons/hicolor/symbolic/apps/waxwing-symbolic.svg
@@ -169,5 +186,20 @@ cargo test --release --locked
 %{_docdir}/%{name}
 
 %changelog
+* Thu Dec 31 2026 Jacob Holby <OkuuCrow@users.noreply.github.com> - 0.6.0-1
+- App icons from the KDE Store, and icon themes that show right away
+
+* Thu Dec 31 2026 Jacob Holby <OkuuCrow@users.noreply.github.com> - 0.5.0-1
+- Our own mouse cursors, cursors from the KDE Store, and switches for wax and flames
+
+* Thu Dec 31 2026 Jacob Holby <OkuuCrow@users.noreply.github.com> - 0.4.0-1
+- New logo, a 3D bird, to-do list, forecast, focus candles, automations, backups
+
+* Thu Dec 31 2026 Jacob Holby <OkuuCrow@users.noreply.github.com> - 0.3.0-1
+- A new look, many animations, our own wallpaper and more settings
+
+* Wed Dec 30 2026 Jacob Holby <OkuuCrow@users.noreply.github.com> - 0.2.0-1
+- Login screen, recording, drawing on screenshots, desktop widgets and more
+
 * Wed Dec 30 2026 Jacob Holby <OkuuCrow@users.noreply.github.com> - 0.1.0-1
 - First release
