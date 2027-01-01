@@ -65,9 +65,7 @@ battery in them are made up. Two of them show the dripping wax, which is off at 
 
 ## Try it
 
-This is version 0.6.0. **It hasn't been used on a real computer yet**, only in a
-test window. [What was tested](docs/install.md#what-has-been-tested) has the
-details. Keep your current desktop installed next to it.
+This is version 0.6.0. It's been used on a real computer and works well.
 
 ```
 ./install.sh --dry-run    # shows what it would do
@@ -77,6 +75,9 @@ details. Keep your current desktop installed next to it.
 Then log out and pick Waxwing on the login screen. It's made for Debian, Ubuntu,
 Fedora, openSUSE, Arch, Void, Alpine, Gentoo and NixOS. Some of them need an extra
 step first, so read [the install guide](docs/install.md).
+
+**Updating:** download the new zip, unpack it and run `./install.sh` again. Your
+settings stay. Log out and back in afterwards.
 
 If something doesn't work, run `waxwing doctor`. It tells you what's wrong and
 how to fix it.

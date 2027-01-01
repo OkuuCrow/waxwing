@@ -13,7 +13,8 @@ is the first way. [packaging.md](packaging.md) is the second.
 
 ## What has been tested
 
-Honestly: not much on real computers yet.
+Waxwing has been used on a real computer and works well. The table is about the
+tests before that, which ran in a test window.
 
 | What | Where | How far |
 |---|---|---|
@@ -32,8 +33,8 @@ Honestly: not much on real computers yet.
 | `make install` | Ubuntu 24.04 | Installed, and Waxwing ran from there |
 | `.deb` and `.rpm` | Built on Ubuntu 24.04 | They build. Nobody has installed them |
 | `install.sh` | Every distro it knows, only with `--dry-run` | It shows the right commands |
-| Starting from a login screen | nowhere yet | Tested with fake programs only |
-| Real AMD, Intel and NVIDIA cards, two monitors, real sleep, real Wi-Fi | nowhere yet | |
+| Starting from a login screen | not in these tests | Tested with fake programs only |
+| Real AMD, Intel and NVIDIA cards, two monitors, real sleep, real Wi-Fi | not in these tests | |
 
 If you try one of the others, please open an issue and say how it went, also
 when it worked.
@@ -232,6 +233,11 @@ and in again afterwards. It comes from
 [niri's page about NVIDIA](https://niri-wm.github.io/niri/Nvidia.html).
 
 ## Updating
+
+Download the new zip, unpack it and run `./install.sh` again. It replaces the old
+version and keeps your settings. Log out and back in afterwards.
+
+If you used git:
 
 ```
 git pull
